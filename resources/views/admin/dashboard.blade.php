@@ -1,0 +1,450 @@
+@extends('layouts.app')
+
+@section('title', 'Dashboard Admin')
+
+@section('content')
+    <section data-admin-dashboard class="relative z-10 mx-auto max-w-6xl space-y-8 px-4 py-8 sm:px-6">
+        <div class="flex flex-wrap items-end justify-between gap-4">
+            <div>
+                <p class="text-xs font-semibold uppercase tracking-widest text-[#ef233c]">Panel pengelola</p>
+                <h1 class="mt-1 font-manrope text-2xl font-bold text-white">Dashboard Admin</h1>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+                <button
+                    type="button"
+                    data-admin-collapse-all
+                    data-cta-enhanced="true"
+                    class="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-medium text-zinc-300 transition hover:border-[#ef233c]/50 hover:text-white"
+                >
+                    Minimize semua
+                </button>
+                <button
+                    type="button"
+                    data-admin-expand-all
+                    data-cta-enhanced="true"
+                    class="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-medium text-zinc-300 transition hover:border-[#ef233c]/50 hover:text-white"
+                >
+                    Buka semua
+                </button>
+                <span class="rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-xs text-zinc-300">{{ auth()->user()->name }}</span>
+            </div>
+        </div>
+
+        @if (session('scannerLink'))
+            <div class="rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-4 text-sm text-emerald-100">
+                <p class="font-semibold">{{ session('status') }}</p>
+                <a href="{{ session('scannerLink') }}" class="mt-2 block break-all font-mono text-xs underline">{{ session('scannerLink') }}</a>
+                <p class="mt-2 text-xs text-emerald-100/70">Simpan link ini dengan aman. Token tidak ditampilkan lagi; buat link baru untuk mencabut link lama.</p>
+            </div>
+        @endif
+
+        <div class="grid gap-4 sm:grid-cols-2">
+            <div class="rounded-2xl border border-white/10 bg-zinc-950 p-5">
+                <p class="text-xs text-zinc-400">Total pendaftar</p>
+                <p class="mt-2 text-3xl font-bold text-white">{{ $totalRegistrations }}</p>
+            </div>
+            <div class="rounded-2xl border border-white/10 bg-zinc-950 p-5">
+                <p class="text-xs text-zinc-400">Peserta sudah masuk</p>
+                <p class="mt-2 text-3xl font-bold text-white">{{ $totalCheckIns }}</p>
+            </div>
+        </div>
+
+        <section
+            data-admin-section="manage-admins"
+            data-force-open="{{ $errors->hasAny(['email', 'password']) ? 'true' : 'false' }}"
+            class="rounded-3xl border border-white/10 bg-zinc-950 p-5 sm:p-7"
+        >
+            <div class="admin-section-header flex flex-wrap items-start justify-between gap-4">
+                <div>
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <h2 class="font-manrope text-lg font-bold text-white">Kelola akun admin</h2>
+                        <span class="rounded-full border border-white/10 bg-white/5 px-2.5 py-0.5 text-[11px] font-medium text-zinc-300">{{ $admins->count() }} akun</span>
+                    </div>
+                    <p class="mt-1 text-sm text-zinc-400">Tambah admin lain atau perbarui nama, email, dan password mereka.</p>
+                </div>
+                <button
+                    type="button"
+                    data-admin-section-toggle
+                    data-cta-enhanced="true"
+                    aria-expanded="true"
+                    aria-controls="section-body-manage-admins"
+                    class="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-xs font-medium text-zinc-200 transition hover:border-[#ef233c]/60 hover:bg-white/10 hover:text-white"
+                >
+                    <span data-toggle-label>Minimize</span>
+                    <svg class="admin-section-chevron h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="m6 9 6 6 6-6" />
+                    </svg>
+                </button>
+            </div>
+
+            <div id="section-body-manage-admins" data-admin-section-body class="admin-section-body">
+                <div class="admin-section-inner">
+                    <div class="space-y-5 pt-5">
+                        <form method="POST" action="{{ route('admin.users.store') }}" class="grid gap-4 rounded-2xl border border-white/10 bg-black/40 p-4 md:grid-cols-2">
+                            @csrf
+                            <label class="text-xs text-zinc-300">Nama admin
+                                <input name="name" value="{{ old('name') }}" required maxlength="255" autocomplete="name" class="mt-1.5 w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-white">
+                                @error('name') <span class="mt-1 block text-red-300">{{ $message }}</span> @enderror
+                            </label>
+                            <label class="text-xs text-zinc-300">Email admin
+                                <input type="email" name="email" value="{{ old('email') }}" required maxlength="255" autocomplete="email" class="mt-1.5 w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-white">
+                                @error('email') <span class="mt-1 block text-red-300">{{ $message }}</span> @enderror
+                            </label>
+                            <label class="text-xs text-zinc-300">Password (minimal 12 karakter)
+                                <input type="password" name="password" required minlength="12" autocomplete="new-password" class="mt-1.5 w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-white">
+                                @error('password') <span class="mt-1 block text-red-300">{{ $message }}</span> @enderror
+                            </label>
+                            <label class="text-xs text-zinc-300">Konfirmasi password
+                                <input type="password" name="password_confirmation" required minlength="12" autocomplete="new-password" class="mt-1.5 w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-white">
+                            </label>
+                            <button class="rounded-full bg-[#ef233c] px-5 py-3 text-sm font-bold text-white transition hover:bg-red-600 md:col-span-2">Tambah admin</button>
+                        </form>
+
+                        <div class="grid gap-4 lg:grid-cols-2">
+                            @forelse ($admins as $admin)
+                                <article class="space-y-4 rounded-2xl border border-white/10 p-4">
+                                    <form method="POST" action="{{ route('admin.users.update', $admin) }}" class="grid gap-3 sm:grid-cols-2">
+                                        @csrf
+                                        @method('PUT')
+                                        <label class="text-xs text-zinc-300">Nama
+                                            <input name="name" value="{{ $admin->name }}" required maxlength="255" autocomplete="name" class="mt-1.5 w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-white">
+                                        </label>
+                                        <label class="text-xs text-zinc-300">Email
+                                            <input type="email" name="email" value="{{ $admin->email }}" required maxlength="255" autocomplete="email" class="mt-1.5 w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-white">
+                                        </label>
+                                        <label class="text-xs text-zinc-300">Password baru (opsional)
+                                            <input type="password" name="password" minlength="12" autocomplete="new-password" class="mt-1.5 w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-white">
+                                        </label>
+                                        <label class="text-xs text-zinc-300">Konfirmasi password baru
+                                            <input type="password" name="password_confirmation" minlength="12" autocomplete="new-password" class="mt-1.5 w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-white">
+                                        </label>
+                                        <button class="rounded-full border border-white/15 px-4 py-2.5 text-xs font-semibold text-white transition hover:border-[#ef233c] sm:col-span-2">Simpan perubahan</button>
+                                    </form>
+
+                                    @if ($admin->is(auth()->user()))
+                                        <p class="text-xs text-zinc-500">Akun yang sedang digunakan tidak dapat dihapus.</p>
+                                    @else
+                                        <form method="POST" action="{{ route('admin.users.destroy', $admin) }}" onsubmit="return confirm('Hapus akun admin {{ $admin->name }}?')">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button class="rounded-full border border-red-500/30 px-4 py-2.5 text-xs font-semibold text-red-200 transition hover:bg-red-500/10">Hapus admin</button>
+                                        </form>
+                                    @endif
+                                </article>
+                            @empty
+                                <p class="text-sm text-zinc-400">Belum ada akun admin.</p>
+                            @endforelse
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section
+            data-admin-section="create-event"
+            data-force-open="{{ $errors->hasAny(['title', 'starts_at', 'venue', 'description']) ? 'true' : 'false' }}"
+            class="rounded-3xl border border-white/10 bg-zinc-950 p-5 sm:p-7"
+        >
+            <div class="admin-section-header flex flex-wrap items-start justify-between gap-4">
+                <div>
+                    <h2 class="font-manrope text-lg font-bold text-white">Tambah event</h2>
+                    <p class="mt-1 text-sm text-zinc-400">Buat jadwal seminar atau acara baru beserta status pembukaan pendaftaran.</p>
+                </div>
+                <button
+                    type="button"
+                    data-admin-section-toggle
+                    data-cta-enhanced="true"
+                    aria-expanded="true"
+                    aria-controls="section-body-create-event"
+                    class="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-xs font-medium text-zinc-200 transition hover:border-[#ef233c]/60 hover:bg-white/10 hover:text-white"
+                >
+                    <span data-toggle-label>Minimize</span>
+                    <svg class="admin-section-chevron h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="m6 9 6 6 6-6" />
+                    </svg>
+                </button>
+            </div>
+
+            <div id="section-body-create-event" data-admin-section-body class="admin-section-body">
+                <div class="admin-section-inner">
+                    <form method="POST" action="{{ route('admin.events.store') }}" class="grid gap-4 pt-5 md:grid-cols-2">
+                        @csrf
+                        <label class="text-xs text-zinc-300">Nama event
+                            <input name="title" value="{{ old('title') }}" required maxlength="255" class="mt-1.5 w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-white">
+                            @error('title') <span class="mt-1 block text-red-300">{{ $message }}</span> @enderror
+                        </label>
+                        <label class="text-xs text-zinc-300">Tanggal dan waktu
+                            <input type="datetime-local" name="starts_at" value="{{ old('starts_at') }}" required class="mt-1.5 w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-white">
+                            @error('starts_at') <span class="mt-1 block text-red-300">{{ $message }}</span> @enderror
+                        </label>
+                        <label class="text-xs text-zinc-300">Lokasi
+                            <input name="venue" value="{{ old('venue') }}" required maxlength="255" class="mt-1.5 w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-white">
+                            @error('venue') <span class="mt-1 block text-red-300">{{ $message }}</span> @enderror
+                        </label>
+                        <label class="text-xs text-zinc-300">Deskripsi
+                            <textarea name="description" rows="2" maxlength="5000" class="mt-1.5 w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-white">{{ old('description') }}</textarea>
+                            @error('description') <span class="mt-1 block text-red-300">{{ $message }}</span> @enderror
+                        </label>
+                        <label class="flex items-center gap-2 text-xs text-zinc-300 md:col-span-2">
+                            <input type="checkbox" name="registration_open" value="1" checked class="accent-[#ef233c]">
+                            Buka pendaftaran
+                        </label>
+                        <button class="rounded-full bg-[#ef233c] px-5 py-3 text-sm font-bold text-white transition hover:bg-red-600 md:col-span-2">Simpan event</button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <section
+            data-admin-section="manage-events"
+            data-force-open="{{ session('scannerLink') ? 'true' : 'false' }}"
+            class="rounded-3xl border border-white/10 bg-zinc-950 p-5 sm:p-7"
+        >
+            <div class="admin-section-header flex flex-wrap items-start justify-between gap-4">
+                <div>
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <h2 class="font-manrope text-lg font-bold text-white">Kelola event dan link scanner</h2>
+                        <span class="rounded-full border border-white/10 bg-white/5 px-2.5 py-0.5 text-[11px] font-medium text-zinc-300">{{ $events->count() }} event</span>
+                    </div>
+                    <p class="mt-1 text-sm text-zinc-400">Perbarui detail acara, aktifkan scanner, atau buat link scanner baru.</p>
+                </div>
+                <button
+                    type="button"
+                    data-admin-section-toggle
+                    data-cta-enhanced="true"
+                    aria-expanded="true"
+                    aria-controls="section-body-manage-events"
+                    class="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-xs font-medium text-zinc-200 transition hover:border-[#ef233c]/60 hover:bg-white/10 hover:text-white"
+                >
+                    <span data-toggle-label>Minimize</span>
+                    <svg class="admin-section-chevron h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="m6 9 6 6 6-6" />
+                    </svg>
+                </button>
+            </div>
+
+            <div id="section-body-manage-events" data-admin-section-body class="admin-section-body">
+                <div class="admin-section-inner">
+                    <div class="space-y-4 pt-5">
+                        @forelse ($events as $event)
+                            <article class="rounded-2xl border border-white/10 bg-black/40 p-5 sm:p-6">
+                                <form method="POST" action="{{ route('admin.events.update', $event) }}" class="grid gap-4 md:grid-cols-2">
+                                    @csrf
+                                    @method('PUT')
+                                    <label class="text-xs text-zinc-300">Nama event
+                                        <input name="title" value="{{ $event->title }}" required maxlength="255" class="mt-1.5 w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-white">
+                                    </label>
+                                    <label class="text-xs text-zinc-300">Tanggal dan waktu
+                                        <input type="datetime-local" name="starts_at" value="{{ $event->starts_at->format('Y-m-d\TH:i') }}" required class="mt-1.5 w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-white">
+                                    </label>
+                                    <label class="text-xs text-zinc-300">Lokasi
+                                        <input name="venue" value="{{ $event->venue }}" required maxlength="255" class="mt-1.5 w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-white">
+                                    </label>
+                                    <label class="text-xs text-zinc-300">Deskripsi
+                                        <textarea name="description" rows="2" maxlength="5000" class="mt-1.5 w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-white">{{ $event->description }}</textarea>
+                                    </label>
+                                    <label class="flex items-center gap-2 text-xs text-zinc-300 md:col-span-2">
+                                        <input type="checkbox" name="registration_open" value="1" @checked($event->registration_open) class="accent-[#ef233c]">
+                                        Pendaftaran dibuka
+                                    </label>
+                                    <div class="flex flex-wrap items-center justify-between gap-3 md:col-span-2">
+                                        <p class="text-xs text-zinc-400">{{ $event->registrations_count }} peserta · {{ $event->checked_in_count }} sudah masuk</p>
+                                        <button class="rounded-full border border-white/15 px-4 py-2 text-xs font-semibold text-white hover:border-[#ef233c]">Simpan perubahan</button>
+                                    </div>
+                                </form>
+                                <div class="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-4">
+                                    <form method="POST" action="{{ route('admin.events.scanner', $event) }}" class="flex items-center gap-2">
+                                        @csrf
+                                        @method('PATCH')
+                                        <input type="hidden" name="scanner_enabled" value="0">
+                                        <input type="checkbox" name="scanner_enabled" value="1" @checked($event->scanner_enabled) onchange="this.form.submit()" class="accent-[#ef233c]">
+                                        <span class="text-xs text-zinc-300">Scanner {{ $event->scanner_enabled ? 'aktif' : 'nonaktif' }}</span>
+                                    </form>
+                                    <div class="flex flex-wrap gap-2">
+                                        <form method="POST" action="{{ route('admin.events.scanner-link', $event) }}">
+                                            @csrf
+                                            <button class="rounded-full border border-[#ef233c]/50 px-4 py-2 text-xs font-semibold text-red-200 hover:bg-[#ef233c]/10">
+                                                Buat / cabut link scanner
+                                            </button>
+                                        </form>
+                                        <form method="POST" action="{{ route('admin.events.destroy', $event) }}" onsubmit="return confirm('Arsipkan event ini? Data peserta tetap disimpan.')">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button class="rounded-full border border-white/15 px-4 py-2 text-xs text-zinc-300 hover:border-red-400 hover:text-red-300">Arsipkan</button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </article>
+                        @empty
+                            <p class="rounded-2xl border border-white/10 bg-black/40 p-6 text-sm text-zinc-400">Belum ada event.</p>
+                        @endforelse
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section
+            data-admin-section="manage-testimonials"
+            data-force-open="{{ $errors->hasAny(['event_id', 'quote']) ? 'true' : 'false' }}"
+            class="rounded-3xl border border-white/10 bg-zinc-950 p-5 sm:p-7"
+        >
+            <div class="admin-section-header flex flex-wrap items-start justify-between gap-4">
+                <div>
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <h2 class="font-manrope text-lg font-bold text-white">Kelola testimoni event</h2>
+                        <span class="rounded-full border border-white/10 bg-white/5 px-2.5 py-0.5 text-[11px] font-medium text-zinc-300">{{ $testimonials->count() }} testimoni</span>
+                    </div>
+                    <p class="mt-1 text-sm text-zinc-400">Testimoni yang disimpan akan langsung tampil di landing page. Gunakan kutipan asli dari peserta.</p>
+                </div>
+                <button
+                    type="button"
+                    data-admin-section-toggle
+                    data-cta-enhanced="true"
+                    aria-expanded="true"
+                    aria-controls="section-body-manage-testimonials"
+                    class="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-xs font-medium text-zinc-200 transition hover:border-[#ef233c]/60 hover:bg-white/10 hover:text-white"
+                >
+                    <span data-toggle-label>Minimize</span>
+                    <svg class="admin-section-chevron h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="m6 9 6 6 6-6" />
+                    </svg>
+                </button>
+            </div>
+
+            <div id="section-body-manage-testimonials" data-admin-section-body class="admin-section-body">
+                <div class="admin-section-inner">
+                    <div class="space-y-5 pt-5">
+                        <form method="POST" action="{{ route('admin.testimonials.store') }}" class="grid gap-4 rounded-2xl border border-white/10 bg-black/40 p-4 md:grid-cols-2">
+                            @csrf
+                            <label class="text-xs text-zinc-300">Event
+                                <select name="event_id" required class="mt-1.5 w-full rounded-xl border border-white/10 bg-zinc-950 px-3 py-2.5 text-sm text-white">
+                                    <option value="">Pilih event</option>
+                                    @foreach ($testimonialEvents as $testimonialEvent)
+                                        <option value="{{ $testimonialEvent->id }}" @selected(old('event_id') == $testimonialEvent->id)>
+                                            {{ $testimonialEvent->title }}{{ $testimonialEvent->trashed() ? ' (diarsipkan)' : '' }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                                @error('event_id') <span class="mt-1 block text-red-300">{{ $message }}</span> @enderror
+                            </label>
+                            <label class="text-xs text-zinc-300">Nama peserta
+                                <input name="name" value="{{ old('name') }}" required maxlength="120" class="mt-1.5 w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-white">
+                                @error('name') <span class="mt-1 block text-red-300">{{ $message }}</span> @enderror
+                            </label>
+                            <label class="text-xs text-zinc-300 md:col-span-2">Kalimat testimoni
+                                <textarea name="quote" rows="3" maxlength="1500" required class="mt-1.5 w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-white">{{ old('quote') }}</textarea>
+                                @error('quote') <span class="mt-1 block text-red-300">{{ $message }}</span> @enderror
+                            </label>
+                            <button class="rounded-full bg-[#ef233c] px-5 py-3 text-sm font-bold text-white transition hover:bg-red-600 md:col-span-2">Tambah testimoni</button>
+                        </form>
+
+                        <div class="grid gap-4 lg:grid-cols-2">
+                            @forelse ($testimonials as $testimonial)
+                                <article class="space-y-4 rounded-2xl border border-white/10 p-4">
+                                    @if ($testimonial->is_demo)
+                                        <span class="inline-flex rounded-full border border-amber-400/30 bg-amber-400/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-amber-200">Contoh demo</span>
+                                    @endif
+                                    <form method="POST" action="{{ route('admin.testimonials.update', $testimonial) }}" class="grid gap-3">
+                                        @csrf
+                                        @method('PUT')
+                                        <label class="text-xs text-zinc-300">Event
+                                            <select name="event_id" required class="mt-1.5 w-full rounded-xl border border-white/10 bg-zinc-950 px-3 py-2.5 text-sm text-white">
+                                                @foreach ($testimonialEvents as $testimonialEvent)
+                                                    <option value="{{ $testimonialEvent->id }}" @selected($testimonial->event_id === $testimonialEvent->id)>
+                                                        {{ $testimonialEvent->title }}{{ $testimonialEvent->trashed() ? ' (diarsipkan)' : '' }}
+                                                    </option>
+                                                @endforeach
+                                            </select>
+                                        </label>
+                                        <label class="text-xs text-zinc-300">Nama peserta
+                                            <input name="name" value="{{ $testimonial->name }}" required maxlength="120" class="mt-1.5 w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-white">
+                                        </label>
+                                        <label class="text-xs text-zinc-300">Kalimat testimoni
+                                            <textarea name="quote" rows="3" maxlength="1500" required class="mt-1.5 w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-white">{{ $testimonial->quote }}</textarea>
+                                        </label>
+                                        <label class="flex items-center gap-2 text-xs text-zinc-300">
+                                            <input type="checkbox" name="is_demo" value="1" @checked($testimonial->is_demo) class="accent-[#ef233c]">
+                                            Tandai sebagai contoh demo
+                                        </label>
+                                        <button class="rounded-full border border-white/15 px-4 py-2.5 text-xs font-semibold text-white transition hover:border-[#ef233c]">Simpan perubahan</button>
+                                    </form>
+                                    <form method="POST" action="{{ route('admin.testimonials.destroy', $testimonial) }}" onsubmit="return confirm('Hapus testimoni ini?')">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button class="rounded-full border border-red-500/30 px-4 py-2.5 text-xs font-semibold text-red-200 transition hover:bg-red-500/10">Hapus testimoni</button>
+                                    </form>
+                                </article>
+                            @empty
+                                <p class="text-sm text-zinc-400">Belum ada testimoni. Tambahkan kutipan peserta yang sudah mendapat persetujuan untuk ditampilkan.</p>
+                            @endforelse
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section
+            data-admin-section="participants"
+            data-force-open="{{ request()->has('page') ? 'true' : 'false' }}"
+            class="overflow-hidden rounded-3xl border border-white/10 bg-zinc-950"
+        >
+            <div class="admin-section-header flex flex-wrap items-center justify-between gap-4 border-b border-white/10 px-5 py-4 transition-colors">
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <h2 class="font-manrope text-lg font-bold text-white">Daftar peserta</h2>
+                    <span class="rounded-full border border-white/10 bg-white/5 px-2.5 py-0.5 text-[11px] font-medium text-zinc-300">{{ $registrations->total() }} peserta</span>
+                </div>
+                <button
+                    type="button"
+                    data-admin-section-toggle
+                    data-cta-enhanced="true"
+                    aria-expanded="true"
+                    aria-controls="section-body-participants"
+                    class="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-xs font-medium text-zinc-200 transition hover:border-[#ef233c]/60 hover:bg-white/10 hover:text-white"
+                >
+                    <span data-toggle-label>Minimize</span>
+                    <svg class="admin-section-chevron h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="m6 9 6 6 6-6" />
+                    </svg>
+                </button>
+            </div>
+
+            <div id="section-body-participants" data-admin-section-body class="admin-section-body">
+                <div class="admin-section-inner">
+                    <div class="overflow-x-auto">
+                        <table class="w-full min-w-[720px] text-left text-xs">
+                            <thead class="bg-white/5 text-zinc-400">
+                                <tr>
+                                    <th class="px-5 py-3">Peserta</th>
+                                    <th class="px-4 py-3">Event</th>
+                                    <th class="px-4 py-3">Masuk</th>
+                                    <th class="px-4 py-3">Pulang</th>
+                                    <th class="px-5 py-3">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-white/5 text-zinc-300">
+                                @forelse ($registrations as $registration)
+                                    <tr>
+                                        <td class="px-5 py-3"><span class="font-semibold text-white">{{ $registration->name }}</span><br>{{ $registration->email }}</td>
+                                        <td class="px-4 py-3">{{ $registration->event?->title ?? 'Event diarsipkan' }}</td>
+                                        <td class="px-4 py-3">{{ $registration->checked_in_at?->format('d/m/Y H:i') ?? '—' }}</td>
+                                        <td class="px-4 py-3">{{ $registration->checked_out_at?->format('d/m/Y H:i') ?? '—' }}</td>
+                                        <td class="px-5 py-3">
+                                            <form method="POST" action="{{ route('admin.registrations.destroy', $registration) }}" onsubmit="return confirm('Hapus pendaftaran peserta ini secara permanen? Tiket, absensi, dan survei juga akan dihapus.')">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button class="rounded-full border border-red-500/30 px-3 py-2 text-xs font-semibold text-red-200 transition hover:bg-red-500/10">Hapus peserta</button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                @empty
+                                    <tr><td colspan="5" class="px-5 py-6 text-center text-zinc-500">Belum ada pendaftar.</td></tr>
+                                @endforelse
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="px-5 py-4">{{ $registrations->links() }}</div>
+                </div>
+            </div>
+        </section>
+    </section>
+@endsection
