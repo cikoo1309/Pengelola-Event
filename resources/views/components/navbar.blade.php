@@ -1,5 +1,5 @@
 <!-- PillNav-style navigation (Red Noir theme) — smooth & high-contrast -->
-<header id="site-navbar" class="site-navbar sticky top-0 z-50 border-b border-white/10 bg-[#080607]">
+<header id="site-navbar" class="site-navbar sticky top-0 z-50 border-b border-white/10 bg-[#120508]">
     @php
         $participantNavItems = [
             ['label' => 'Daftar Event', 'href' => route('home').'#event-mendatang'],
@@ -25,12 +25,12 @@
                 </a>
 
                 <!-- Nav pills -->
-                <nav class="mx-auto flex flex-wrap items-center justify-center gap-1.5 rounded-full border border-[#ef233c]/30 bg-[#50121f] p-1 text-xs sm:gap-2 md:absolute md:left-1/2 md:top-1/2 md:-translate-x-1/2 md:-translate-y-1/2" aria-label="Navigasi utama">
+                <nav class="mx-auto flex flex-wrap items-center justify-center gap-1.5 rounded-full border border-[#ef233c]/30 bg-[#120508] p-1 text-xs sm:gap-2 md:absolute md:left-1/2 md:top-1/2 md:-translate-x-1/2 md:-translate-y-1/2" aria-label="Navigasi utama">
                     @foreach ($participantNavItems as $item)
-                        <a href="{{ $item['href'] }}" class="nav-pill group relative flex items-center overflow-hidden rounded-full border border-white/10 bg-[#21191e] px-3 py-1 text-xs font-medium text-zinc-200 transition-all duration-1000 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5 hover:border-[#ef233c]/60 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ef233c]/60">
-                            <span class="nav-pill-glow absolute inset-0 scale-0 rounded-full bg-[#50121f] opacity-0 transition-all duration-1000 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-100 group-hover:opacity-100"></span>
-                            <span class="nav-pill-label relative z-10 transition-colors duration-1000 ease-[cubic-bezier(0.16,1,0.3,1)]">{{ $item['label'] }}</span>
-                            <span class="nav-pill-underline absolute -bottom-px left-1/2 h-[2px] w-0 -translate-x-1/2 bg-[#ff5268] transition-all duration-1000 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:w-1/2"></span>
+                        <a href="{{ $item['href'] }}" class="nav-pill group relative flex items-center overflow-hidden rounded-full border border-white/10 bg-[#50121f] px-3 py-1 text-xs font-medium text-zinc-200 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5 hover:border-[#ef233c]/60 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ef233c]/60">
+                            <span class="nav-pill-glow absolute inset-0 scale-0 rounded-full bg-[#120508] opacity-0 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-100 group-hover:opacity-100"></span>
+                            <span class="nav-pill-label relative z-10 transition-colors duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]">{{ $item['label'] }}</span>
+                            <span class="nav-pill-underline absolute -bottom-px left-1/2 h-[2px] w-0 -translate-x-1/2 bg-[#ff5268] transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:w-1/2"></span>
                         </a>
                     @endforeach
                 </nav>

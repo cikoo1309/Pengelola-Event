@@ -14,8 +14,8 @@ export function mountPillNav() {
     createRoot(rootElement).render(React.createElement(PillNav, {
         items,
         homeHref: rootElement.dataset.homeHref,
-        baseColor: '#50121f',
-        pillColor: '#21191e',
+        baseColor: '#120508',
+        pillColor: '#50121f',
         pillTextColor: '#f4f4f5',
         hoveredPillTextColor: '#ffffff',
     }));

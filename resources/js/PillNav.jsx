@@ -4,7 +4,7 @@ import { gsap } from 'gsap';
 export function PillNav({
     items,
     homeHref,
-    ease = 'power2.inOut',
+    ease = 'power3.out',
     baseColor = '#1a0505',
     pillColor = '#09090b',
     pillTextColor = '#d4d4d8',
@@ -75,7 +75,7 @@ export function PillNav({
                 timeline.to(circle, {
                     scale: 1.2,
                     xPercent: -50,
-                    duration: 1.2,
+                    duration: 0.35,
                     ease,
                     overwrite: 'auto',
                 }, 0);
@@ -83,7 +83,7 @@ export function PillNav({
                 if (label) {
                     timeline.to(label, {
                         y: -(height + 8),
-                        duration: 1,
+                        duration: 0.3,
                         ease,
                         overwrite: 'auto',
                     }, 0);
@@ -93,7 +93,7 @@ export function PillNav({
                     timeline.to(hoverLabel, {
                         y: 0,
                         opacity: 1,
-                        duration: 1,
+                        duration: 0.3,
                         ease,
                         overwrite: 'auto',
                     }, 0);
@@ -116,7 +116,7 @@ export function PillNav({
                 initialTweens.push(gsap.to(logoRef.current, {
                     scale: 1,
                     opacity: 1,
-                    duration: 1.05,
+                    duration: 0.45,
                     ease: 'power2.out',
                 }));
             }
@@ -127,10 +127,10 @@ export function PillNav({
                 initialTweens.push(gsap.to(listItems, {
                     opacity: 1,
                     x: 0,
-                    duration: 0.85,
-                    stagger: 0.08,
+                    duration: 0.35,
+                    stagger: 0.04,
                     ease: 'power2.out',
-                    delay: 0.25,
+                    delay: 0.08,
                 }));
             }
         }
@@ -174,7 +174,7 @@ export function PillNav({
 
         activeTweenRefs.current[index]?.kill();
         activeTweenRefs.current[index] = timeline.tweenTo(timeline.duration(), {
-            duration: 1,
+            duration: 0.3,
             ease,
             overwrite: 'auto',
         });
@@ -193,7 +193,7 @@ export function PillNav({
 
         activeTweenRefs.current[index]?.kill();
         activeTweenRefs.current[index] = timeline.tweenTo(0, {
-            duration: 0.85,
+            duration: 0.24,
             ease,
             overwrite: 'auto',
         });
@@ -207,7 +207,7 @@ export function PillNav({
         logoTweenRef.current?.kill();
         logoTweenRef.current = gsap.to(logoRef.current, {
             rotate: 360,
-            duration: 1.25,
+            duration: 0.55,
             ease: 'power2.inOut',
             overwrite: 'auto',
             onComplete: () => gsap.set(logoRef.current, { rotate: 0 }),
@@ -229,7 +229,7 @@ export function PillNav({
             gsap.to(menu, {
                 autoAlpha: 1,
                 y: 0,
-                duration: prefersReducedMotion() ? 0 : 0.55,
+                duration: prefersReducedMotion() ? 0 : 0.25,
                 ease,
             });
 
@@ -256,7 +256,7 @@ export function PillNav({
         gsap.to(menu, {
             autoAlpha: 0,
             y: -16,
-            duration: 0.45,
+            duration: 0.2,
             ease: 'power2.inOut',
             onComplete: () => gsap.set(menu, { display: 'none' }),
         });
