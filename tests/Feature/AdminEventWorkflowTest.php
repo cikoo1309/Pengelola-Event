@@ -2,6 +2,7 @@
 
 use App\Models\Event;
 use App\Models\Registration;
+use App\Models\Testimonial;
 use App\Models\User;
 
 function adminAccount(): User
@@ -35,7 +36,7 @@ test('only admin accounts can access event management', function () {
         ->assertDontSee('>Survei</th>', false);
 });
 
-test('admin can create update and archive events without deleting attendee records', function () {
+test('admin can create update and delete events without deleting attendee records by default', function () {
     $admin = adminAccount();
 
     $this->actingAs($admin)->post(route('admin.events.store'), [
@@ -66,11 +67,140 @@ test('admin can create update and archive events without deleting attendee recor
     expect($event->fresh()->title)->toBe('Nama Diubah')
         ->and($event->fresh()->registration_open)->toBeFalse();
 
+    $this->get(route('admin.index'))
+        ->assertOk()
+        ->assertSee('Hapus event')
+        ->assertSee('Pilih semua event')
+        ->assertSee('name="event_ids[]"', false)
+        ->assertSee('name="delete_registrations"', false);
+
     $this->delete(route('admin.events.destroy', $event))
         ->assertRedirect(route('admin.index'));
 
     expect(Event::withTrashed()->findOrFail($event->id)->trashed())->toBeTrue()
         ->and(Registration::count())->toBe(1);
+});
+
+test('admin can delete all event participants while preserving testimonials', function () {
+    $admin = adminAccount();
+    $event = adminEvent();
+    $registration = new Registration;
+    $registration->event()->associate($event);
+    $registration->forceFill([
+        'name' => 'Peserta Event',
+        'email' => 'peserta-event@example.com',
+        'ticket_token_hash' => hash('sha256', 'event-ticket'),
+        'certificate_number' => 'EVENTDEL0001',
+    ])->save();
+    $testimonial = Testimonial::create([
+        'name' => 'Peserta Testimoni',
+        'quote' => 'Website ini memudahkan saya mencari informasi seminar.',
+    ]);
+
+    $this->actingAs($admin)
+        ->delete(route('admin.events.destroy', $event), ['delete_registrations' => '1'])
+        ->assertRedirect(route('admin.index'))
+        ->assertSessionHas('status', 'Event dihapus dari daftar aktif beserta seluruh data peserta. Testimoni tetap disimpan.');
+
+    $this->assertModelMissing($registration);
+    $this->assertModelExists($testimonial);
+    expect(Event::withTrashed()->findOrFail($event->id)->trashed())->toBeTrue()
+        ->and($testimonial->fresh()->event_id)->toBeNull();
+});
+
+test('admin can bulk delete selected events while preserving their participants and testimonials', function () {
+    $admin = adminAccount();
+    $firstEvent = adminEvent();
+    $secondEvent = Event::create([
+        'title' => 'Event Kedua',
+        'starts_at' => now()->addMonths(2),
+        'venue' => 'Bandung',
+        'registration_open' => true,
+    ]);
+    $unselectedEvent = Event::create([
+        'title' => 'Event Tidak Dipilih',
+        'starts_at' => now()->addMonths(3),
+        'venue' => 'Surabaya',
+        'registration_open' => true,
+    ]);
+    $registration = new Registration;
+    $registration->event()->associate($firstEvent);
+    $registration->forceFill([
+        'name' => 'Peserta Bulk',
+        'email' => 'peserta-bulk@example.com',
+        'ticket_token_hash' => hash('sha256', 'bulk-ticket'),
+        'certificate_number' => 'BULK00000001',
+    ])->save();
+    $testimonial = Testimonial::create([
+        'name' => 'Peserta Testimoni',
+        'quote' => 'Website ini membantu saya menemukan seminar yang menarik.',
+    ]);
+
+    $this->actingAs($admin)
+        ->delete(route('admin.events.bulk-destroy'), [
+            'event_ids' => [$firstEvent->id, $secondEvent->id],
+        ])
+        ->assertRedirect(route('admin.index'))
+        ->assertSessionHas('status', '2 event dihapus dari daftar aktif. Data peserta dan testimoni tetap disimpan.');
+
+    expect(Event::withTrashed()->findOrFail($firstEvent->id)->trashed())->toBeTrue()
+        ->and(Event::withTrashed()->findOrFail($secondEvent->id)->trashed())->toBeTrue()
+        ->and($unselectedEvent->fresh())->not->toBeNull();
+    $this->assertModelExists($registration);
+    $this->assertModelExists($testimonial);
+});
+
+test('admin can choose to remove participants when bulk deleting events', function () {
+    $admin = adminAccount();
+    $event = adminEvent();
+    $registration = new Registration;
+    $registration->event()->associate($event);
+    $registration->forceFill([
+        'name' => 'Peserta Event',
+        'email' => 'peserta-bulk-event@example.com',
+        'ticket_token_hash' => hash('sha256', 'bulk-delete-ticket'),
+        'certificate_number' => 'BULKDEL00001',
+    ])->save();
+    $testimonial = Testimonial::create([
+        'name' => 'Peserta Testimoni',
+        'quote' => 'Pendaftaran seminar melalui website ini terasa praktis.',
+    ]);
+
+    $this->actingAs($admin)
+        ->delete(route('admin.events.bulk-destroy'), [
+            'event_ids' => [$event->id],
+            'delete_registrations' => '1',
+        ])
+        ->assertRedirect(route('admin.index'))
+        ->assertSessionHas('status', '1 event dihapus dari daftar aktif beserta data pesertanya. Testimoni tetap disimpan.');
+
+    $this->assertModelMissing($registration);
+    $this->assertModelExists($testimonial);
+});
+
+test('bulk event deletion requires an admin and a valid selection', function () {
+    $event = adminEvent();
+
+    $this->delete(route('admin.events.bulk-destroy'), ['event_ids' => []])
+        ->assertRedirect(route('login'));
+
+    $this->actingAs(User::factory()->create())
+        ->delete(route('admin.events.bulk-destroy'), ['event_ids' => [$event->id]])
+        ->assertForbidden();
+
+    $this->actingAs(adminAccount())
+        ->from(route('admin.index'))
+        ->delete(route('admin.events.bulk-destroy'), ['event_ids' => []])
+        ->assertRedirect(route('admin.index'))
+        ->assertSessionHasErrors('event_ids');
+
+    $this->actingAs(adminAccount())
+        ->from(route('admin.index'))
+        ->delete(route('admin.events.bulk-destroy'), ['event_ids' => [$event->id, 99999]])
+        ->assertRedirect(route('admin.index'))
+        ->assertSessionHasErrors('event_ids.1');
+
+    $this->assertModelExists($event);
 });
 
 test('scanner links are secret hashed revocable and disabled on demand', function () {

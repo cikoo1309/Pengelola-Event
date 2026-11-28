@@ -18,7 +18,7 @@
                 <div class="bg-gradient-to-br from-[#2c060c] via-zinc-950 to-black p-6 border-b border-white/10">
                     <div class="flex items-center justify-between mb-4">
                         <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/5 border border-white/10 text-[11px] font-mono tracking-wider text-zinc-300">
-                            <span class="w-1.5 h-1.5 bg-[#ef233c] rotate-45"></span> NEXUSAI PASS
+                            <span class="w-1.5 h-1.5 bg-[#ef233c] rotate-45"></span> AIVENT PASS
                         </span>
                         <span id="ticket-status-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-semibold">
                             <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>

@@ -9,7 +9,9 @@ use App\Models\Testimonial;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class EventController extends Controller
@@ -29,9 +31,7 @@ class EventController extends Controller
         return view('admin.dashboard', [
             'events' => $events,
             'registrations' => $registrations,
-            'testimonialEvents' => Event::withTrashed()->orderBy('title')->get(),
             'testimonials' => Testimonial::query()
-                ->with(['event' => fn ($query) => $query->withTrashed()])
                 ->orderByDesc('created_at')
                 ->orderByDesc('id')
                 ->get(),
@@ -55,11 +55,65 @@ class EventController extends Controller
         return redirect()->route('admin.index')->with('status', 'Event berhasil diperbarui.');
     }
 
-    public function destroy(Event $event): RedirectResponse
+    public function destroy(Request $request, Event $event): RedirectResponse
     {
-        $event->delete();
+        $validated = $request->validate([
+            'delete_registrations' => ['sometimes', 'boolean'],
+        ]);
 
-        return redirect()->route('admin.index')->with('status', 'Event diarsipkan; data peserta tetap tersimpan.');
+        $deleteRegistrations = (bool) ($validated['delete_registrations'] ?? false);
+
+        DB::transaction(function () use ($deleteRegistrations, $event): void {
+            if ($deleteRegistrations) {
+                $event->registrations()->delete();
+            }
+
+            $event->delete();
+        });
+
+        return redirect()->route('admin.index')->with(
+            'status',
+            $deleteRegistrations
+                ? 'Event dihapus dari daftar aktif beserta seluruh data peserta. Testimoni tetap disimpan.'
+                : 'Event dihapus dari daftar aktif. Data peserta dan testimoni tetap disimpan.',
+        );
+    }
+
+    public function bulkDestroy(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'event_ids' => ['required', 'array', 'min:1'],
+            'event_ids.*' => [
+                'required',
+                'integer',
+                'distinct',
+                Rule::exists('events', 'id')->whereNull('deleted_at'),
+            ],
+            'delete_registrations' => ['sometimes', 'boolean'],
+        ]);
+
+        $eventIds = $validated['event_ids'];
+        $deleteRegistrations = (bool) ($validated['delete_registrations'] ?? false);
+        $deletedCount = DB::transaction(function () use ($deleteRegistrations, $eventIds): int {
+            $events = Event::query()->whereKey($eventIds)->get();
+
+            if ($deleteRegistrations) {
+                Registration::query()->whereIn('event_id', $events->modelKeys())->delete();
+            }
+
+            foreach ($events as $event) {
+                $event->delete();
+            }
+
+            return $events->count();
+        });
+
+        return redirect()->route('admin.index')->with(
+            'status',
+            $deleteRegistrations
+                ? "{$deletedCount} event dihapus dari daftar aktif beserta data pesertanya. Testimoni tetap disimpan."
+                : "{$deletedCount} event dihapus dari daftar aktif. Data peserta dan testimoni tetap disimpan.",
+        );
     }
 
     public function createScannerLink(Event $event): RedirectResponse

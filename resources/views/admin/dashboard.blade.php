@@ -197,7 +197,8 @@
 
         <section
             data-admin-section="manage-events"
-            data-force-open="{{ session('scannerLink') ? 'true' : 'false' }}"
+            data-bulk-selection-group="events"
+            data-force-open="{{ session('scannerLink') || $errors->has('event_ids') || $errors->has('event_ids.*') ? 'true' : 'false' }}"
             class="rounded-3xl border border-white/10 bg-zinc-950 p-5 sm:p-7"
         >
             <div class="admin-section-header flex flex-wrap items-start justify-between gap-4">
@@ -226,8 +227,33 @@
             <div id="section-body-manage-events" data-admin-section-body class="admin-section-body">
                 <div class="admin-section-inner">
                     <div class="space-y-4 pt-5">
+                        <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/10 bg-black/40 p-4">
+                            <label class="flex items-center gap-2 text-xs text-zinc-300">
+                                <input type="checkbox" data-bulk-select-all aria-label="Pilih semua event" class="accent-[#ef233c]">
+                                Pilih semua event
+                            </label>
+                            <form id="bulk-event-delete-form" method="POST" action="{{ route('admin.events.bulk-destroy') }}" class="flex flex-wrap items-center gap-3" onsubmit="return confirm('Hapus semua event yang dipilih dari daftar aktif? Testimoni tetap disimpan. Data peserta hanya ikut dihapus jika opsi dicentang.')">
+                                @csrf
+                                @method('DELETE')
+                                <label class="flex items-center gap-2 text-xs text-zinc-300">
+                                    <input type="checkbox" name="delete_registrations" value="1" class="accent-[#ef233c]">
+                                    Hapus juga pendaftar event terpilih
+                                </label>
+                                <button type="submit" data-bulk-delete-button data-label="Hapus event terpilih" disabled class="rounded-full border border-red-500/30 px-4 py-2 text-xs font-semibold text-red-200 transition hover:bg-red-500/10 disabled:cursor-not-allowed disabled:opacity-40">Hapus event terpilih (0)</button>
+                            </form>
+                            @error('event_ids')
+                                <p class="w-full text-xs text-red-300">{{ $message }}</p>
+                            @enderror
+                            @foreach ($errors->get('event_ids.*') as $message)
+                                <p class="w-full text-xs text-red-300">{{ $message }}</p>
+                            @endforeach
+                        </div>
                         @forelse ($events as $event)
                             <article class="rounded-2xl border border-white/10 bg-black/40 p-5 sm:p-6">
+                                <label class="mb-4 flex items-center gap-2 text-xs text-zinc-300">
+                                    <input type="checkbox" name="event_ids[]" value="{{ $event->id }}" form="bulk-event-delete-form" data-bulk-selection-item aria-label="Pilih event {{ $event->title }}" class="accent-[#ef233c]">
+                                    Pilih event ini
+                                </label>
                                 <form method="POST" action="{{ route('admin.events.update', $event) }}" class="grid gap-4 md:grid-cols-2">
                                     @csrf
                                     @method('PUT')
@@ -267,10 +293,14 @@
                                                 Buat / cabut link scanner
                                             </button>
                                         </form>
-                                        <form method="POST" action="{{ route('admin.events.destroy', $event) }}" onsubmit="return confirm('Arsipkan event ini? Data peserta tetap disimpan.')">
+                                        <form method="POST" action="{{ route('admin.events.destroy', $event) }}" class="flex flex-wrap items-center gap-2" onsubmit="return confirm('Hapus event dari daftar aktif? Testimoni tetap disimpan. Data peserta hanya ikut dihapus jika opsi di bawah dicentang.')">
                                             @csrf
                                             @method('DELETE')
-                                            <button class="rounded-full border border-white/15 px-4 py-2 text-xs text-zinc-300 hover:border-red-400 hover:text-red-300">Arsipkan</button>
+                                            <label class="flex items-center gap-2 px-2 py-2 text-xs text-zinc-300">
+                                                <input type="checkbox" name="delete_registrations" value="1" class="accent-[#ef233c]">
+                                                Hapus juga semua data peserta
+                                            </label>
+                                            <button class="rounded-full border border-red-500/30 px-4 py-2 text-xs text-red-200 hover:bg-red-500/10">Hapus event</button>
                                         </form>
                                     </div>
                                 </div>
@@ -285,16 +315,17 @@
 
         <section
             data-admin-section="manage-testimonials"
-            data-force-open="{{ $errors->hasAny(['event_id', 'quote']) ? 'true' : 'false' }}"
+            data-bulk-selection-group="testimonials"
+            data-force-open="{{ $errors->hasAny(['name', 'quote', 'testimonial_ids']) || $errors->has('testimonial_ids.*') ? 'true' : 'false' }}"
             class="rounded-3xl border border-white/10 bg-zinc-950 p-5 sm:p-7"
         >
             <div class="admin-section-header flex flex-wrap items-start justify-between gap-4">
                 <div>
                     <div class="flex flex-wrap items-center gap-2.5">
-                        <h2 class="font-manrope text-lg font-bold text-white">Kelola testimoni event</h2>
+                        <h2 class="font-manrope text-lg font-bold text-white">Kelola testimoni website</h2>
                         <span class="rounded-full border border-white/10 bg-white/5 px-2.5 py-0.5 text-[11px] font-medium text-zinc-300">{{ $testimonials->count() }} testimoni</span>
                     </div>
-                    <p class="mt-1 text-sm text-zinc-400">Testimoni yang disimpan akan langsung tampil di landing page. Gunakan kutipan asli dari peserta.</p>
+                    <p class="mt-1 text-sm text-zinc-400">Bagikan pendapat positif pengguna tentang manfaat website untuk mencari informasi seminar dan mendaftar.</p>
                 </div>
                 <button
                     type="button"
@@ -316,50 +347,52 @@
                     <div class="space-y-5 pt-5">
                         <form method="POST" action="{{ route('admin.testimonials.store') }}" class="grid gap-4 rounded-2xl border border-white/10 bg-black/40 p-4 md:grid-cols-2">
                             @csrf
-                            <label class="text-xs text-zinc-300">Event
-                                <select name="event_id" required class="mt-1.5 w-full rounded-xl border border-white/10 bg-zinc-950 px-3 py-2.5 text-sm text-white">
-                                    <option value="">Pilih event</option>
-                                    @foreach ($testimonialEvents as $testimonialEvent)
-                                        <option value="{{ $testimonialEvent->id }}" @selected(old('event_id') == $testimonialEvent->id)>
-                                            {{ $testimonialEvent->title }}{{ $testimonialEvent->trashed() ? ' (diarsipkan)' : '' }}
-                                        </option>
-                                    @endforeach
-                                </select>
-                                @error('event_id') <span class="mt-1 block text-red-300">{{ $message }}</span> @enderror
-                            </label>
-                            <label class="text-xs text-zinc-300">Nama peserta
+                            <label class="text-xs text-zinc-300">Nama pengguna
                                 <input name="name" value="{{ old('name') }}" required maxlength="120" class="mt-1.5 w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-white">
                                 @error('name') <span class="mt-1 block text-red-300">{{ $message }}</span> @enderror
                             </label>
-                            <label class="text-xs text-zinc-300 md:col-span-2">Kalimat testimoni
-                                <textarea name="quote" rows="3" maxlength="1500" required class="mt-1.5 w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-white">{{ old('quote') }}</textarea>
+                            <label class="text-xs text-zinc-300 md:col-span-2">Hal positif dari website
+                                <textarea name="quote" rows="3" maxlength="1500" placeholder="Contoh: Berkat website ini, saya mudah mengetahui info seminar AI terbaru." required class="mt-1.5 w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-white">{{ old('quote') }}</textarea>
                                 @error('quote') <span class="mt-1 block text-red-300">{{ $message }}</span> @enderror
                             </label>
                             <button class="rounded-full bg-[#ef233c] px-5 py-3 text-sm font-bold text-white transition hover:bg-red-600 md:col-span-2">Tambah testimoni</button>
                         </form>
 
+                        <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/10 bg-black/40 p-4">
+                            <label class="flex items-center gap-2 text-xs text-zinc-300">
+                                <input type="checkbox" data-bulk-select-all aria-label="Pilih semua testimoni" class="accent-[#ef233c]">
+                                Pilih semua testimoni
+                            </label>
+                            <form id="bulk-testimonial-delete-form" method="POST" action="{{ route('admin.testimonials.bulk-destroy') }}" onsubmit="return confirm('Hapus permanen semua testimoni yang dipilih?')">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" data-bulk-delete-button data-label="Hapus testimoni terpilih" disabled class="rounded-full border border-red-500/30 px-4 py-2 text-xs font-semibold text-red-200 transition hover:bg-red-500/10 disabled:cursor-not-allowed disabled:opacity-40">Hapus testimoni terpilih (0)</button>
+                            </form>
+                            @error('testimonial_ids')
+                                <p class="w-full text-xs text-red-300">{{ $message }}</p>
+                            @enderror
+                            @foreach ($errors->get('testimonial_ids.*') as $message)
+                                <p class="w-full text-xs text-red-300">{{ $message }}</p>
+                            @endforeach
+                        </div>
+
                         <div class="grid gap-4 lg:grid-cols-2">
                             @forelse ($testimonials as $testimonial)
                                 <article class="space-y-4 rounded-2xl border border-white/10 p-4">
+                                    <label class="flex items-center gap-2 text-xs text-zinc-300">
+                                        <input type="checkbox" name="testimonial_ids[]" value="{{ $testimonial->id }}" form="bulk-testimonial-delete-form" data-bulk-selection-item aria-label="Pilih testimoni dari {{ $testimonial->name }}" class="accent-[#ef233c]">
+                                        Pilih testimoni ini
+                                    </label>
                                     @if ($testimonial->is_demo)
                                         <span class="inline-flex rounded-full border border-amber-400/30 bg-amber-400/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-amber-200">Contoh demo</span>
                                     @endif
                                     <form method="POST" action="{{ route('admin.testimonials.update', $testimonial) }}" class="grid gap-3">
                                         @csrf
                                         @method('PUT')
-                                        <label class="text-xs text-zinc-300">Event
-                                            <select name="event_id" required class="mt-1.5 w-full rounded-xl border border-white/10 bg-zinc-950 px-3 py-2.5 text-sm text-white">
-                                                @foreach ($testimonialEvents as $testimonialEvent)
-                                                    <option value="{{ $testimonialEvent->id }}" @selected($testimonial->event_id === $testimonialEvent->id)>
-                                                        {{ $testimonialEvent->title }}{{ $testimonialEvent->trashed() ? ' (diarsipkan)' : '' }}
-                                                    </option>
-                                                @endforeach
-                                            </select>
-                                        </label>
-                                        <label class="text-xs text-zinc-300">Nama peserta
+                                            <label class="text-xs text-zinc-300">Nama pengguna
                                             <input name="name" value="{{ $testimonial->name }}" required maxlength="120" class="mt-1.5 w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-white">
                                         </label>
-                                        <label class="text-xs text-zinc-300">Kalimat testimoni
+                                            <label class="text-xs text-zinc-300">Hal positif dari website
                                             <textarea name="quote" rows="3" maxlength="1500" required class="mt-1.5 w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-white">{{ $testimonial->quote }}</textarea>
                                         </label>
                                         <label class="flex items-center gap-2 text-xs text-zinc-300">
@@ -385,7 +418,8 @@
 
         <section
             data-admin-section="participants"
-            data-force-open="{{ request()->has('page') ? 'true' : 'false' }}"
+            data-bulk-selection-group="participants"
+            data-force-open="{{ request()->has('page') || $errors->has('registration_ids') || $errors->has('registration_ids.0') ? 'true' : 'false' }}"
             class="overflow-hidden rounded-3xl border border-white/10 bg-zinc-950"
         >
             <div class="admin-section-header flex flex-wrap items-center justify-between gap-4 border-b border-white/10 px-5 py-4 transition-colors">
@@ -410,10 +444,27 @@
 
             <div id="section-body-participants" data-admin-section-body class="admin-section-body">
                 <div class="admin-section-inner">
+                    <div class="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
+                        <form id="bulk-delete-form" method="POST" action="{{ route('admin.registrations.bulk-destroy') }}" onsubmit="return confirm('Hapus permanen semua peserta yang dipilih? Data tiket, absensi, dan survei mereka juga akan dihapus.')">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" data-bulk-delete-button data-label="Hapus peserta terpilih" disabled class="rounded-full border border-red-500/30 px-4 py-2 text-xs font-semibold text-red-200 transition hover:bg-red-500/10 disabled:cursor-not-allowed disabled:opacity-40">Hapus peserta terpilih (0)</button>
+                        </form>
+                        <p class="text-xs text-zinc-400">Pilih peserta pada halaman ini untuk menghapus beberapa sekaligus.</p>
+                        @error('registration_ids')
+                            <p class="w-full text-xs text-red-300">{{ $message }}</p>
+                        @enderror
+                        @error('registration_ids.0')
+                            <p class="w-full text-xs text-red-300">{{ $message }}</p>
+                        @enderror
+                    </div>
                     <div class="overflow-x-auto">
                         <table class="w-full min-w-[720px] text-left text-xs">
                             <thead class="bg-white/5 text-zinc-400">
                                 <tr>
+                                    <th class="px-5 py-3">
+                                        <input type="checkbox" data-bulk-select-all aria-label="Pilih semua peserta di halaman ini" class="accent-[#ef233c]">
+                                    </th>
                                     <th class="px-5 py-3">Peserta</th>
                                     <th class="px-4 py-3">Event</th>
                                     <th class="px-4 py-3">Masuk</th>
@@ -424,8 +475,11 @@
                             <tbody class="divide-y divide-white/5 text-zinc-300">
                                 @forelse ($registrations as $registration)
                                     <tr>
+                                        <td class="px-5 py-3">
+                                            <input type="checkbox" name="registration_ids[]" value="{{ $registration->id }}" form="bulk-delete-form" data-bulk-selection-item aria-label="Pilih {{ $registration->name }}" class="accent-[#ef233c]">
+                                        </td>
                                         <td class="px-5 py-3"><span class="font-semibold text-white">{{ $registration->name }}</span><br>{{ $registration->email }}</td>
-                                        <td class="px-4 py-3">{{ $registration->event?->title ?? 'Event diarsipkan' }}</td>
+                                        <td class="px-4 py-3">{{ $registration->event?->title ?? 'Event dihapus' }}</td>
                                         <td class="px-4 py-3">{{ $registration->checked_in_at?->format('d/m/Y H:i') ?? '—' }}</td>
                                         <td class="px-4 py-3">{{ $registration->checked_out_at?->format('d/m/Y H:i') ?? '—' }}</td>
                                         <td class="px-5 py-3">
@@ -437,7 +491,7 @@
                                         </td>
                                     </tr>
                                 @empty
-                                    <tr><td colspan="5" class="px-5 py-6 text-center text-zinc-500">Belum ada pendaftar.</td></tr>
+                                    <tr><td colspan="6" class="px-5 py-6 text-center text-zinc-500">Belum ada pendaftar.</td></tr>
                                 @endforelse
                             </tbody>
                         </table>

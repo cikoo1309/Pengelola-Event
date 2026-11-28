@@ -54,14 +54,17 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     Route::post('/admins', [AdminUserController::class, 'store'])->name('users.store');
     Route::put('/admins/{user}', [AdminUserController::class, 'update'])->name('users.update');
     Route::delete('/admins/{user}', [AdminUserController::class, 'destroy'])->name('users.destroy');
+    Route::delete('/registrations/bulk-delete', [RegistrationController::class, 'bulkDestroy'])->name('registrations.bulk-destroy');
     Route::delete('/registrations/{registration}', [RegistrationController::class, 'destroy'])->name('registrations.destroy');
     Route::post('/events', [EventController::class, 'store'])->name('events.store');
     Route::put('/events/{event}', [EventController::class, 'update'])->name('events.update');
+    Route::delete('/events/bulk-delete', [EventController::class, 'bulkDestroy'])->name('events.bulk-destroy');
     Route::delete('/events/{event}', [EventController::class, 'destroy'])->name('events.destroy');
     Route::post('/events/{event}/scanner-link', [EventController::class, 'createScannerLink'])->name('events.scanner-link');
     Route::patch('/events/{event}/scanner', [EventController::class, 'updateScanner'])->name('events.scanner');
     Route::post('/testimonials', [TestimonialController::class, 'store'])->name('testimonials.store');
     Route::put('/testimonials/{testimonial}', [TestimonialController::class, 'update'])->name('testimonials.update');
+    Route::delete('/testimonials/bulk-delete', [TestimonialController::class, 'bulkDestroy'])->name('testimonials.bulk-destroy');
     Route::delete('/testimonials/{testimonial}', [TestimonialController::class, 'destroy'])->name('testimonials.destroy');
 });
 

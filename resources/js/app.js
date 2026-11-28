@@ -30,7 +30,7 @@ if (document.getElementById('participant-pill-nav')) {
 const adminDashboard = document.querySelector('[data-admin-dashboard]');
 
 if (adminDashboard) {
-    const storageKey = 'nexusai_admin_collapsed_sections';
+    const storageKey = 'aivent_admin_collapsed_sections';
     const sections = Array.from(adminDashboard.querySelectorAll('[data-admin-section]'));
     const collapseAllButton = adminDashboard.querySelector('[data-admin-collapse-all]');
     const expandAllButton = adminDashboard.querySelector('[data-admin-expand-all]');
@@ -135,6 +135,106 @@ if (adminDashboard) {
 
         saveCollapsedSections(collapsedIds);
     });
+}
+
+document.querySelectorAll('[data-bulk-selection-group]').forEach((selectionGroup) => {
+    const checkboxes = Array.from(selectionGroup.querySelectorAll('[data-bulk-selection-item]'));
+    const selectAll = selectionGroup.querySelector('[data-bulk-select-all]');
+    const deleteButton = selectionGroup.querySelector('[data-bulk-delete-button]');
+
+    if (!deleteButton) {
+        return;
+    }
+
+    const updateSelection = () => {
+        const selectedCount = checkboxes.filter((checkbox) => checkbox.checked).length;
+
+        deleteButton.disabled = selectedCount === 0;
+        deleteButton.textContent = `${deleteButton.dataset.label} (${selectedCount})`;
+
+        if (selectAll) {
+            selectAll.checked = checkboxes.length > 0 && selectedCount === checkboxes.length;
+            selectAll.indeterminate = selectedCount > 0 && selectedCount < checkboxes.length;
+        }
+    };
+
+    checkboxes.forEach((checkbox) => checkbox.addEventListener('change', updateSelection));
+    selectAll?.addEventListener('change', () => {
+        checkboxes.forEach((checkbox) => {
+            checkbox.checked = selectAll.checked;
+        });
+        updateSelection();
+    });
+
+    updateSelection();
+});
+
+const testimonialSection = document.querySelector('.testimonial-section');
+
+if (testimonialSection) {
+    const testimonialRails = Array.from(testimonialSection.querySelectorAll('.testimonial-rail'));
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let testimonialResizeFrame = null;
+
+    const updateTestimonialRails = () => {
+        if (reducedMotion.matches || window.matchMedia('(max-width: 639px)').matches) {
+            testimonialSection.removeAttribute('data-marquee-ready');
+            return;
+        }
+
+        testimonialSection.setAttribute('data-marquee-ready', 'true');
+
+        testimonialRails.forEach((rail) => {
+            const track = rail.querySelector('.testimonial-track');
+            const firstSet = track?.querySelector('.testimonial-set');
+            const cardCount = firstSet?.children.length ?? 0;
+
+            if (!track || !firstSet || cardCount === 0) {
+                return;
+            }
+
+            track.classList.remove('is-ready');
+            track.style.animation = 'none';
+            void track.offsetWidth;
+
+            const railStyles = window.getComputedStyle(rail);
+            const horizontalPadding = parseFloat(railStyles.paddingLeft) + parseFloat(railStyles.paddingRight);
+            const availableWidth = rail.clientWidth - horizontalPadding;
+            const setWidth = firstSet.getBoundingClientRect().width;
+
+            while (track.scrollWidth < setWidth + availableWidth) {
+                const duplicateSet = firstSet.cloneNode(true);
+                duplicateSet.setAttribute('aria-hidden', 'true');
+                track.append(duplicateSet);
+            }
+
+            if (track.querySelectorAll('.testimonial-set').length % 2 !== 0) {
+                const duplicateSet = firstSet.cloneNode(true);
+                duplicateSet.setAttribute('aria-hidden', 'true');
+                track.append(duplicateSet);
+            }
+
+            track.style.setProperty('--testimonial-duration', `${Math.max(16, track.scrollWidth / 80)}s`);
+            track.style.animation = '';
+            void track.offsetWidth;
+            track.classList.add('is-ready');
+        });
+    };
+
+    const scheduleTestimonialUpdate = () => {
+        if (testimonialResizeFrame !== null) {
+            window.cancelAnimationFrame(testimonialResizeFrame);
+        }
+
+        testimonialResizeFrame = window.requestAnimationFrame(() => {
+            testimonialResizeFrame = null;
+            updateTestimonialRails();
+        });
+    };
+
+    updateTestimonialRails();
+    window.addEventListener('resize', scheduleTestimonialUpdate, { passive: true });
+    reducedMotion.addEventListener('change', scheduleTestimonialUpdate);
 }
 
 const scannerContainer = document.querySelector('[data-attendance-url]');

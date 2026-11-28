@@ -379,20 +379,34 @@
 }
 
 .testimonial-rails {
-    display: grid;
+    display: none;
     gap: 0.875rem;
 }
 
 .testimonial-rail {
     overflow: hidden;
-    -webkit-mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent);
-    mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent);
+    padding-inline: 1rem;
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 1rem, #000 calc(100% - 1rem), transparent);
+    mask-image: linear-gradient(to right, transparent, #000 1rem, #000 calc(100% - 1rem), transparent);
+}
+
+.testimonial-section[data-marquee-ready="true"] .testimonial-rails {
+    display: grid;
+}
+
+.testimonial-section[data-marquee-ready="true"] .testimonial-static-list {
+    display: none;
 }
 
 .testimonial-track {
     display: flex;
     width: max-content;
-    animation: testimonial-scroll 54s linear infinite;
+    animation: testimonial-scroll var(--testimonial-duration, 54s) linear infinite;
+    animation-play-state: paused;
+}
+
+.testimonial-track.is-ready {
+    animation-play-state: running;
 }
 
 .testimonial-track--reverse {
@@ -413,13 +427,16 @@
 
 .testimonial-card {
     width: 320px;
+    flex: 0 0 320px;
     min-height: 132px;
     padding: 1rem;
     border: 1px solid #27272a;
     border-radius: 14px;
     background: #111114;
     box-shadow: 0 1px 2px rgba(0, 0, 0, 0.24);
-    transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+    transition:
+        transform 0.24s cubic-bezier(0.16, 1, 0.3, 1),
+        border-color 0.24s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .testimonial-card:hover {
@@ -454,6 +471,7 @@
     margin-top: 0.15rem;
     color: #a1a1aa;
     font-size: 0.72rem;
+    overflow-wrap: anywhere;
 }
 
 .testimonial-demo-label {
@@ -473,10 +491,14 @@
     color: #d4d4d8;
     font-size: 0.82rem;
     line-height: 1.55;
+    overflow-wrap: anywhere;
 }
 
 .testimonial-static-list {
-    display: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+    gap: 0.875rem;
+    min-width: 0;
 }
 
 .site-navbar {
@@ -642,11 +664,12 @@
 }
 
 @media (max-width: 639px), (prefers-reduced-motion: reduce) {
-    .testimonial-rails {
+    .testimonial-section[data-marquee-ready="true"] .testimonial-rails {
         display: none;
     }
 
-    .testimonial-static-list {
+    .testimonial-static-list,
+    .testimonial-section[data-marquee-ready="true"] .testimonial-static-list {
         display: grid;
         grid-template-columns: minmax(0, 1fr);
         gap: 0.75rem;
@@ -654,6 +677,7 @@
 
     .testimonial-card {
         width: auto;
+        max-width: 100%;
         min-width: 0;
         min-height: 0;
         transition: none;

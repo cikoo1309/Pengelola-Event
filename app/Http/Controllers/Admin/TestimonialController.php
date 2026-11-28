@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Models\Testimonial;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 
 class TestimonialController extends Controller
 {
@@ -31,10 +30,22 @@ class TestimonialController extends Controller
         return redirect()->route('admin.index')->with('status', 'Testimoni berhasil dihapus.');
     }
 
+    public function bulkDestroy(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'testimonial_ids' => ['required', 'array', 'min:1'],
+            'testimonial_ids.*' => ['required', 'integer', 'distinct', 'exists:testimonials,id'],
+        ]);
+
+        $deletedCount = Testimonial::query()->whereIn('id', $validated['testimonial_ids'])->delete();
+
+        return redirect()->route('admin.index')
+            ->with('status', "{$deletedCount} testimoni berhasil dihapus.");
+    }
+
     private function validatedTestimonial(Request $request): array
     {
         $validated = $request->validate([
-            'event_id' => ['required', 'integer', Rule::exists('events', 'id')],
             'name' => ['required', 'string', 'max:120'],
             'quote' => ['required', 'string', 'max:1500'],
             'is_demo' => ['sometimes', 'boolean'],

@@ -23,7 +23,7 @@
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <div class="flex items-center gap-2">
                             <div class="w-3.5 h-3.5 bg-[#ef233c] rounded-sm rotate-45"></div>
-                            <span class="font-bold font-manrope text-zinc-950 tracking-tight text-sm sm:text-base">Nexus<span class="text-[#ef233c]">AI</span> Summit 2026</span>
+                            <span class="font-bold font-manrope text-zinc-950 tracking-tight text-sm sm:text-base">AIVENT Summit 2026</span>
                         </div>
                         <span class="font-mono text-[11px] text-zinc-600 bg-zinc-100 px-3 py-1 rounded-full border border-zinc-200">
                             No: AI-2026-0142
@@ -47,7 +47,7 @@
                         <div>
                             <div class="w-32 sm:w-36 border-b border-zinc-300 mb-1 pb-1 font-serif italic text-zinc-800 text-xs sm:text-sm">Dr. Hendra Wijaya</div>
                             <div class="text-xs font-bold text-zinc-950">Program Director</div>
-                            <div class="text-[10px] text-zinc-500">NexusAI Indonesia</div>
+                            <div class="text-[10px] text-zinc-500">AIVENT Indonesia</div>
                         </div>
                         <div class="flex items-center gap-2.5 bg-zinc-50 p-2 sm:p-2.5 rounded-xl border border-zinc-200">
                             <div class="text-right hidden sm:block">

@@ -13,14 +13,14 @@
             id="participant-pill-nav"
             class="min-w-0 flex-1 basis-full sm:basis-auto"
             data-home-href="{{ route('home') }}"
+            data-logo-src="{{ asset('images/aivent3.png') }}"
             data-items="{{ json_encode($participantNavItems) }}"
         >
             <div class="flex flex-wrap items-center justify-between gap-3">
                 <!-- Logo -->
                 <a href="{{ route('home') }}" class="nav-logo group relative flex items-center gap-2.5 overflow-hidden text-sm font-bold text-white transition-all duration-1000 ease-[cubic-bezier(0.16,1,0.3,1)] hover:scale-105 active:scale-95">
-                    <span class="relative z-10 h-4 w-4 rotate-45 rounded-sm bg-[#ef233c] shadow-[0_0_16px_rgba(239,35,60,0.8)] transition-all duration-1000 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:rotate-90 group-hover:shadow-[0_0_28px_rgba(239,35,60,1)]"></span>
-                    Nexus<span class="-ml-2 text-[#ef233c] transition-colors duration-1000 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:text-red-200">AI</span>
-                    <span class="text-zinc-300 transition-colors duration-1000 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:text-white">Event</span>
+                    <img src="{{ asset('images/aivent3.png') }}" alt="" class="relative z-10 h-8 w-8 object-contain">
+                    <span class="relative z-10 tracking-wide"><span class="text-[#ef233c]">AI</span>VENT</span>
                     <span class="absolute inset-0 h-full w-full origin-top scale-0 bg-white/15 transition-transform duration-1000 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-100"></span>
                 </a>
 

@@ -12,7 +12,7 @@
         <div class="min-w-0">
             <p class="testimonial-name">{{ $testimonial->name }}</p>
             <p class="testimonial-event">
-                {{ $testimonial->event->title }}
+                Pengguna website
                 @if ($testimonial->is_demo)
                     <span class="testimonial-demo-label">CONTOH</span>
                 @endif

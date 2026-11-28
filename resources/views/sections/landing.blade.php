@@ -13,14 +13,14 @@
             id="participant-pill-nav"
             class="min-w-0 flex-1 basis-full sm:basis-auto"
             data-home-href="{{ route('home') }}"
+            data-logo-src="{{ asset('images/aivent3.png') }}"
             data-items="{{ json_encode($participantNavItems) }}"
         >
             <div class="flex flex-wrap items-center justify-between gap-3">
                 <!-- Logo -->
                 <a href="{{ route('home') }}" class="nav-logo group relative flex items-center gap-2.5 text-sm font-bold text-white transition-all duration-700 hover:scale-105 active:scale-95 overflow-hidden">
-                    <span class="relative z-10 h-4 w-4 rotate-45 rounded-sm bg-[#ef233c] shadow-[0_0_16px_rgba(239,35,60,0.8)] transition-all duration-700 ease-out group-hover:shadow-[0_0_28px_rgba(239,35,60,1)] group-hover:rotate-90"></span>
-                    Nexus<span class="-ml-2 text-[#ef233c] transition-colors duration-700 ease-out group-hover:text-red-200">AI</span>
-                    <span class="text-zinc-300 transition-colors duration-700 ease-out group-hover:text-white">Event</span>
+                    <img src="{{ asset('images/aivent3.png') }}" alt="" class="relative z-10 h-8 w-8 object-contain">
+                    <span class="relative z-10 tracking-wide"><span class="text-[#ef233c]">AI</span>VENT</span>
                     <span class="absolute inset-0 w-full h-full bg-white/15 scale-0 transition-transform duration-700 ease-out origin-top group-hover:scale-100"></span>
                 </a>
 
@@ -83,7 +83,7 @@
                 <span class="relative inline-flex rounded-full h-2 w-2 bg-[#ef233c]"></span>
             </span>
             <span class="text-xs font-medium text-red-100/90 tracking-wide font-manrope">
-                NexusAI Conference Series 2026 • 3 Sesi Eksklusif
+                AIVENT Seminar AI 2026 • 3 Sesi Eksklusif
             </span>
         </div>
         <div class="mb-6">
@@ -258,10 +258,10 @@
     </div>
     <footer class="bg-black border-t border-zinc-900 pt-10 pb-8 relative overflow-hidden">
         <div class="flex justify-center items-center py-2 opacity-25 pointer-events-none">
-            <span class="text-[12vw] leading-none font-bold font-manrope tracking-tighter text-stroke select-none">NEXUSAI</span>
+            <span class="text-[12vw] leading-none font-bold font-manrope tracking-tighter text-stroke select-none">AIVENT</span>
         </div>
         <div class="max-w-6xl mx-auto px-4 sm:px-6 border-t border-zinc-900 pt-5 flex flex-col sm:flex-row items-center justify-between text-zinc-500 text-[11px] uppercase tracking-widest">
-            <p>&copy; 2026 NexusAI Seminar Management System.</p>
+            <p>&copy; 2026 AIVENT Seminar Management System.</p>
             <p class="mt-2 sm:mt-0 text-zinc-600">Laravel • DomPDF • Simple-QRCode</p>
         </div>
     </footer>

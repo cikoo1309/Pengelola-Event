@@ -1,7 +1,7 @@
 <section class="relative z-10">
     <div class="mx-auto max-w-6xl px-4 py-8 text-center sm:px-6 sm:py-12">
         <span class="mb-5 inline-flex rounded-full border border-[#ef233c]/40 bg-[#ef233c]/10 px-4 py-1.5 text-xs font-semibold text-red-100">
-            NexusAI Conference Series 2026
+            AIVENT Seminar AI 2026
         </span>
         <h1 class="font-manrope text-4xl font-extrabold tracking-tight text-white sm:text-6xl">
             <span id="landing-typing-line"></span><span id="landing-typing-accent" class="text-[#ef233c] inline-block relative"></span><span id="landing-typing-cursor" class="inline-block w-[3px] sm:w-[4px] h-[0.85em] bg-[#ef233c] ml-1 align-middle animate-caret hidden"></span>
@@ -53,29 +53,25 @@
 @php
     $testimonialCards = $testimonials->values();
     $testimonialRows = [
-        $testimonialCards->filter(fn ($testimonial, $index) => $index % 2 === 0)->values(),
-        $testimonialCards->filter(fn ($testimonial, $index) => $index % 2 !== 0)->values(),
+        $testimonialCards,
+        $testimonialCards->reverse()->values(),
     ];
-
-    if ($testimonialRows[1]->isEmpty()) {
-        $testimonialRows[1] = $testimonialRows[0];
-    }
 @endphp
 
 <section id="testimoni" class="testimonial-section relative z-10 scroll-mt-24 py-14 sm:py-20" aria-labelledby="testimonials-heading">
     <div class="mx-auto max-w-6xl px-4 sm:px-6">
         <div class="mb-8 flex flex-col gap-3 sm:mb-10 sm:flex-row sm:items-end sm:justify-between">
             <div>
-                <p class="testimonial-kicker">SUARA PESERTA</p>
-                <h2 id="testimonials-heading" class="mt-2 font-manrope text-2xl font-bold sm:text-3xl">Cerita dari setiap event</h2>
+                <p class="testimonial-kicker">SUARA PENGGUNA</p>
+                <h2 id="testimonials-heading" class="mt-2 font-manrope text-2xl font-bold sm:text-3xl">Apa kata pengguna tentang website ini?</h2>
             </div>
-            <p class="max-w-md text-sm leading-6 text-zinc-400">Pengalaman nyata peserta yang ikut belajar, berbagi, dan membangun ide bersama.</p>
+            <p class="max-w-md text-sm leading-6 text-zinc-400">Pendapat positif pengguna tentang kemudahan menemukan informasi seminar dan mendaftar.</p>
         </div>
 
         @if ($testimonialCards->isNotEmpty())
             <div class="testimonial-rails">
                 @foreach ($testimonialRows as $rowIndex => $row)
-                    <div class="testimonial-rail" role="list" aria-label="Testimoni peserta baris {{ $rowIndex + 1 }}">
+                    <div class="testimonial-rail" role="list" aria-label="Testimoni pengguna baris {{ $rowIndex + 1 }}">
                         <div class="testimonial-track {{ $rowIndex === 1 ? 'testimonial-track--reverse' : '' }}">
                             <div class="testimonial-set">
                                 @foreach ($row as $testimonial)
@@ -91,8 +87,13 @@
                     </div>
                 @endforeach
             </div>
+            <div class="testimonial-static-list" role="list" aria-label="Semua testimoni pengguna">
+                @foreach ($testimonialCards as $testimonial)
+                    @include('home.partials.testimonial-card', ['testimonial' => $testimonial])
+                @endforeach
+            </div>
         @else
-            <p class="rounded-2xl border border-white/10 bg-white/5 p-6 text-sm text-zinc-400">Belum ada testimoni untuk ditampilkan.</p>
+            <p class="rounded-2xl border border-white/10 bg-white/5 p-6 text-sm text-zinc-400">Belum ada testimoni pengguna untuk ditampilkan.</p>
         @endif
     </div>
 </section>

@@ -4,6 +4,7 @@ import { gsap } from 'gsap';
 export function PillNav({
     items,
     homeHref,
+    logoSrc = '/images/aivent3.png',
     ease = 'power3.out',
     baseColor = '#1a0505',
     pillColor = '#09090b',
@@ -306,17 +307,13 @@ export function PillNav({
                 className="group flex shrink-0 items-center gap-2.5 text-sm font-bold text-white"
                 onMouseEnter={handleLogoEnter}
             >
-                <span
+                <img
                     ref={logoRef}
-                    className="flex h-8 w-8 items-center justify-center rounded-full bg-[#1a0505]"
-                    aria-hidden="true"
-                >
-                    <span className="h-3.5 w-3.5 rotate-45 rounded-sm bg-[#ef233c]" />
-                </span>
-                <span>
-                    Nexus<span className="text-[#ef233c]">AI</span>
-                    <span className="ml-1.5 text-zinc-400">Event</span>
-                </span>
+                    src={logoSrc}
+                    alt=""
+                    className="h-8 w-8 object-contain"
+                />
+                <span className="tracking-wide"><span className="text-[#ef233c]">AI</span>VENT</span>
             </a>
 
             <nav className="hidden min-w-0 justify-center md:absolute md:left-1/2 md:top-1/2 md:z-[60] md:flex md:-translate-x-1/2 md:-translate-y-1/2" aria-label="Navigasi utama">

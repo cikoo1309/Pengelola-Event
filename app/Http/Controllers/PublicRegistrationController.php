@@ -28,8 +28,6 @@ class PublicRegistrationController extends Controller
                 ->orderBy('starts_at')
                 ->get(),
             'testimonials' => Testimonial::query()
-                ->with('event')
-                ->whereHas('event')
                 ->orderByDesc('id')
                 ->get(),
         ]);

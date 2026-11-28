@@ -217,7 +217,7 @@
                     <td class="brand-mark"><div class="mark">AI</div></td>
                     <td>
                         <div class="eyebrow">NEURAL NETWORK // EVENT TECHNOLOGY</div>
-                        <div class="brand-name">NEXUSAI DIGITAL EVENTS</div>
+                        <div class="brand-name">AIVENT DIGITAL EVENTS</div>
                     </td>
                     <td class="status">
                         DIGITAL RECORD<br>
@@ -236,7 +236,7 @@
                 <div class="name">{{ $registration->name }}</div>
                 <p class="description">
                     Sebagai apresiasi atas partisipasi dalam berbagi wawasan dan mengembangkan inovasi
-                    <br>bersama <strong>NEXUSAI DIGITAL EVENTS</strong>.
+                    <br>bersama <strong>AIVENT DIGITAL EVENTS</strong>.
                 </p>
 
                 <div class="event-panel">
@@ -259,7 +259,7 @@
                     </td>
                     <td>
                         <div class="footer-label">ISSUED BY</div>
-                        <div class="issuer">NEXUSAI Event Team</div>
+                        <div class="issuer">AIVENT Event Team</div>
                     </td>
                     <td class="verify">
                         <img src="{{ $verifyQrDataUri }}" alt="QR verifikasi">
