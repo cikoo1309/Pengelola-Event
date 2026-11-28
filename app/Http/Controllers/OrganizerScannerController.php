@@ -9,6 +9,7 @@ use App\Services\SurveyCertificateMailer;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
@@ -30,16 +31,27 @@ class OrganizerScannerController extends Controller
     ): JsonResponse {
         $event = $this->eventForToken($token);
         $validated = $request->validate([
-            'ticket_token' => ['required', 'string', 'size:64'],
+            'ticket_token' => ['required', 'string', function (string $attribute, mixed $value, \Closure $fail): void {
+                $length = mb_strlen(trim((string) $value));
+
+                if ($length !== 8 && $length !== 64) {
+                    $fail('Kode tiket harus 8 karakter (manual) atau 64 karakter (QR).');
+                }
+            }],
             'action' => ['required', Rule::in(['check_in', 'check_out'])],
         ]);
+        $ticketInput = trim($validated['ticket_token']);
 
-        $result = DB::transaction(function () use ($event, $validated): array {
-            $registration = Registration::query()
-                ->whereBelongsTo($event)
-                ->where('ticket_token_hash', hash('sha256', $validated['ticket_token']))
-                ->lockForUpdate()
-                ->first();
+        $result = DB::transaction(function () use ($event, $validated, $ticketInput): array {
+            $registrationQuery = Registration::query()->whereBelongsTo($event);
+
+            if (mb_strlen($ticketInput) === 8) {
+                $registrationQuery->where('manual_code', Str::upper($ticketInput));
+            } else {
+                $registrationQuery->where('ticket_token_hash', hash('sha256', $ticketInput));
+            }
+
+            $registration = $registrationQuery->lockForUpdate()->first();
 
             if (! $registration) {
                 return ['status' => 'invalid'];
@@ -70,6 +82,7 @@ class OrganizerScannerController extends Controller
                 'name' => $registration->name,
                 'email' => $registration->email,
                 'registration_id' => $registration->id,
+                'certificate_token' => mb_strlen($ticketInput) === 64 ? $ticketInput : $registration->ticket_token_encrypted,
                 'action' => $validated['action'],
                 'recorded_at' => now()->toIso8601String(),
             ];
@@ -97,7 +110,7 @@ class OrganizerScannerController extends Controller
                     ->findOrFail($result['registration_id']);
 
                 try {
-                    $surveyCertificateMailer->send($registration, $validated['ticket_token']);
+                    $surveyCertificateMailer->send($registration, $result['certificate_token']);
                     $result['survey_email_sent'] = true;
                     $result['survey_email_message'] = 'Absen pulang tercatat dan link survei beserta e-sertifikat PDF telah dikirim ke email peserta.';
                 } catch (TransportExceptionInterface $exception) {
@@ -110,7 +123,7 @@ class OrganizerScannerController extends Controller
 
         }
 
-        unset($result['registration_id']);
+        unset($result['registration_id'], $result['certificate_token']);
 
         return response()->json($result);
     }

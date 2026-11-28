@@ -86,5 +86,7 @@ test('a participant can resend a ticket email using the original QR token', func
     expect($mail->ticketToken)->toBe($token)
         ->and($mail->registration->is($registration))->toBeTrue()
         ->and($mail->render())->toContain('data:image/png;base64,')
-        ->and($mail->render())->toContain(route('tickets.show', $token));
+        ->and($mail->render())->toContain(route('tickets.show', $token))
+        ->and($mail->render())->toContain('Kode QR manual (8 karakter)')
+        ->and($mail->render())->toContain($registration->fresh()->manual_code);
 });

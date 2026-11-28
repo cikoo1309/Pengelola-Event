@@ -210,3 +210,33 @@ test('a failed survey email leaves check-out recorded and reports the failure sa
             && ! str_contains($context['message'], $secretPassword);
     });
 });
+
+test('scanner accepts 8-character manual code case-insensitively for check-in and check-out', function () {
+    Mail::fake();
+    $event = eventWithScanner();
+    $ticketToken = testTicketToken();
+    $registration = new Registration;
+    $registration->event()->associate($event);
+    $registration->forceFill([
+        'name' => 'Nadia Manual',
+        'email' => 'manual@example.com',
+        'ticket_token_hash' => hash('sha256', $ticketToken),
+        'manual_code' => 'AB34CD78',
+        'ticket_token_encrypted' => $ticketToken,
+        'certificate_number' => 'AI2026MANUAL',
+    ])->save();
+
+    $url = route('scanner.attendance', testScannerToken());
+
+    $this->postJson($url, ['ticket_token' => 'ab34cd78', 'action' => 'check_in'])
+        ->assertOk()
+        ->assertJsonPath('action', 'check_in')
+        ->assertJsonPath('name', 'Nadia Manual');
+
+    $this->postJson($url, ['ticket_token' => 'AB34CD78', 'action' => 'check_out'])
+        ->assertOk()
+        ->assertJsonPath('action', 'check_out')
+        ->assertJsonPath('survey_email_sent', true);
+
+    Mail::assertSent(SurveyInvitation::class, fn (SurveyInvitation $mail) => $mail->certificateUrl === route('tickets.certificate', $ticketToken));
+});

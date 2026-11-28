@@ -54,6 +54,8 @@ class PublicRegistrationController extends Controller
         $registration->event()->associate($event);
         $registration->forceFill([
             'ticket_token_hash' => hash('sha256', $token),
+            'manual_code' => Registration::generateManualCode(),
+            'ticket_token_encrypted' => $token,
             'certificate_number' => Str::upper(Str::random(12)),
         ]);
         $registration->save();
@@ -111,6 +113,8 @@ class PublicRegistrationController extends Controller
 
     private function sendTicket(Registration $registration, string $token, QrCodeService $qrCodeService): void
     {
+        $registration->ensureManualCodeAndToken($token);
+
         Mail::to($registration->email)->send(new TicketIssued(
             $registration,
             $token,

@@ -30,7 +30,7 @@
         <form id="manual-scan-form" class="rounded-3xl border border-white/10 bg-zinc-950 p-5">
             <label for="manual-ticket-token" class="mb-2 block text-sm font-semibold text-white">Input kode QR manual</label>
             <div class="flex gap-2">
-                <input id="manual-ticket-token" maxlength="64" required autocomplete="off" class="min-w-0 flex-1 rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 font-mono text-xs text-white" placeholder="Kode tiket 64 karakter">
+                <input id="manual-ticket-token" minlength="8" maxlength="8" required autocomplete="off" autocapitalize="characters" spellcheck="false" class="min-w-0 flex-1 rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 font-mono text-xs uppercase tracking-widest text-white" placeholder="Kode tiket 8 karakter">
                 <button class="rounded-full border border-white/15 px-4 py-2 text-xs font-semibold text-white hover:border-[#ef233c]">Proses</button>
             </div>
         </form>

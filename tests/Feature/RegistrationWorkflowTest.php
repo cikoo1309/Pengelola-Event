@@ -30,6 +30,7 @@ test('a participant registration persists and sends a unique QR ticket by email'
     $registration = Registration::query()->sole();
 
     expect(mb_strlen($token))->toBe(64)
+        ->and(mb_strlen((string) $registration->manual_code))->toBe(8)
         ->and($registration->name)->toBe('Nadia Peserta')
         ->and($registration->email)->toBe('nadia@example.com')
         ->and($registration->ticket_token_hash)->toBe(hash('sha256', $token))
@@ -43,6 +44,7 @@ test('a participant registration persists and sends a unique QR ticket by email'
         ->assertOk()
         ->assertSee('Seminar AI')
         ->assertSee('data:image/png;base64,', false)
+        ->assertSee($registration->manual_code)
         ->assertSee('Kirim ulang QR ke email terdaftar');
 });
 

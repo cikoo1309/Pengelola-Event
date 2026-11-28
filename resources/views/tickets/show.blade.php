@@ -24,6 +24,10 @@
                             @endif
                         </dd></div>
                     </dl>
+                    <div class="mt-5 max-w-md rounded-2xl border border-white/10 bg-black/40 p-3.5">
+                        <p class="text-xs font-semibold text-zinc-300">Kode QR manual (8 karakter)</p>
+                        <p class="mt-1.5 select-all font-mono text-base font-bold tracking-[0.2em] text-white">{{ $registration->manual_code }}</p>
+                    </div>
                 </div>
                 <div class="rounded-2xl bg-white p-3 text-center">
                     <img src="{{ $qrDataUri }}" alt="QR tiket peserta" width="220" height="220" class="h-44 w-44 sm:h-52 sm:w-52">

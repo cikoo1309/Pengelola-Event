@@ -16,6 +16,8 @@ class TicketController extends Controller
             ->where('ticket_token_hash', hash('sha256', $token))
             ->firstOrFail();
 
+        $registration->ensureManualCodeAndToken($token);
+
         return view('tickets.show', [
             'registration' => $registration,
             'token' => $token,
