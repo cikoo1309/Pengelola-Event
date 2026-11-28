@@ -53,10 +53,23 @@
                             Keluar
                         </button>
                     </form>
+                @elseif (auth()->user()->isPanitia())
+                    <a href="{{ route('panitia.index') }}" class="light-beam-btn group relative isolate inline-flex items-center justify-center overflow-hidden rounded-full bg-neutral-950 px-3 py-1.5 text-xs font-semibold text-white transition-all duration-300 hover:scale-[1.02] hover:bg-neutral-900 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ef233c]/60">
+                        <span class="relative z-10 flex items-center gap-1.5">Panel Panitia</span>
+                        <span class="light-beam-ring animate-border-spin" aria-hidden="true"></span>
+                        <span class="light-beam-surface" aria-hidden="true"></span>
+                        <span class="light-beam-shine" aria-hidden="true"></span>
+                    </a>
+                    <form method="POST" action="{{ route('logout') }}">
+                        @csrf
+                        <button class="nav-pill-item rounded-full border border-white/20 px-3 py-1.5 font-medium text-zinc-300 transition-all duration-1000 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5 hover:border-[#ef233c] hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ef233c]/60">
+                            Keluar
+                        </button>
+                    </form>
                 @endif
             @else
                 <a href="{{ route('login') }}" class="light-beam-btn group relative isolate inline-flex items-center justify-center overflow-hidden rounded-full bg-neutral-950 px-4 py-2 text-xs font-semibold text-white transition-all duration-300 hover:scale-[1.02] hover:bg-neutral-900 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ef233c]/60">
-                    <span class="relative z-10 flex items-center gap-1.5">Login Admin</span>
+                    <span class="relative z-10 flex items-center gap-1.5">Login Pengelola</span>
                     <span class="light-beam-ring animate-border-spin" aria-hidden="true"></span>
                     <span class="light-beam-surface" aria-hidden="true"></span>
                     <span class="light-beam-shine" aria-hidden="true"></span>

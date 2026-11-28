@@ -1,17 +1,18 @@
 @extends('layouts.app')
 
-@section('title', 'Login Admin')
+@section('title', 'Login Pengelola')
 
 @section('content')
     <section class="relative z-10 mx-auto max-w-md px-4 py-16">
         <div class="rounded-3xl border border-white/10 bg-zinc-950 p-7 sm:p-9">
             <p class="text-xs font-semibold uppercase tracking-widest text-[#ef233c]">Akses pengelola</p>
-            <h1 class="mt-2 font-manrope text-2xl font-bold text-white">Login Admin</h1>
+            <h1 class="mt-2 font-manrope text-2xl font-bold text-white">Login Admin &amp; Panitia</h1>
+            <p class="mt-2 text-xs leading-relaxed text-zinc-400">Admin masuk menggunakan email, sedangkan panitia masuk menggunakan username yang dibuat oleh admin tanpa perlu akun Gmail.</p>
             <form method="POST" action="{{ route('login.store') }}" class="mt-7 space-y-5">
                 @csrf
                 <div>
-                    <label for="email" class="mb-2 block text-sm text-zinc-300">Email</label>
-                    <input id="email" type="email" name="email" value="{{ old('email') }}" required autocomplete="username" class="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-white outline-none focus:border-[#ef233c]" />
+                    <label for="email" class="mb-2 block text-sm text-zinc-300">Email atau Username</label>
+                    <input id="email" type="text" name="email" value="{{ old('email') }}" required autocomplete="username" placeholder="Email admin atau username panitia" class="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-white outline-none focus:border-[#ef233c]" />
                     @error('email') <p class="mt-2 text-xs text-red-300">{{ $message }}</p> @enderror
                 </div>
                 <div>

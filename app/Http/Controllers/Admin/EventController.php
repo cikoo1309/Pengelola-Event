@@ -16,7 +16,7 @@ use Illuminate\View\View;
 
 class EventController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
         $events = Event::query()
             ->withCount('registrations')
@@ -26,7 +26,23 @@ class EventController extends Controller
             ->orderBy('starts_at')
             ->get();
 
-        $registrations = Registration::query()->with('event')->latest()->paginate(25);
+        $search = trim((string) $request->query('q', ''));
+        $eventId = $request->integer('event_id');
+
+        $registrations = Registration::query()
+            ->with('event')
+            ->when($eventId > 0, fn ($query) => $query->where('event_id', $eventId))
+            ->when($search !== '', function ($query) use ($search): void {
+                $like = '%'.addcslashes($search, '%_\\').'%';
+                $query->where(function ($inner) use ($like): void {
+                    $inner->where('name', 'like', $like)
+                        ->orWhere('email', 'like', $like)
+                        ->orWhere('manual_code', 'like', $like);
+                });
+            })
+            ->latest()
+            ->paginate(25)
+            ->withQueryString();
 
         return view('admin.dashboard', [
             'events' => $events,
@@ -36,8 +52,11 @@ class EventController extends Controller
                 ->orderByDesc('id')
                 ->get(),
             'admins' => User::query()->select(['id', 'name', 'email'])->where('role', 'admin')->orderBy('name')->get(),
+            'panitiaUsers' => User::query()->select(['id', 'name', 'username'])->where('role', 'panitia')->orderBy('name')->get(),
             'totalRegistrations' => Registration::count(),
             'totalCheckIns' => Registration::whereNotNull('checked_in_at')->count(),
+            'participantSearch' => $search,
+            'participantEventId' => $eventId,
         ]);
     }
 

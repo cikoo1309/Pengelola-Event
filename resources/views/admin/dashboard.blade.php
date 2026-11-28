@@ -38,6 +38,12 @@
             </div>
         @endif
 
+        @if (session('email_error'))
+            <div class="rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4 text-sm text-amber-100">
+                {{ session('email_error') }}
+            </div>
+        @endif
+
         <div class="grid gap-4 sm:grid-cols-2">
             <div class="rounded-2xl border border-white/10 bg-zinc-950 p-5">
                 <p class="text-xs text-zinc-400">Total pendaftar</p>
@@ -51,7 +57,7 @@
 
         <section
             data-admin-section="manage-admins"
-            data-force-open="{{ $errors->hasAny(['email', 'password']) ? 'true' : 'false' }}"
+            data-force-open="{{ old('form_scope') === 'manage-admins' || ($errors->hasAny(['email', 'password']) && ! old('form_scope')) ? 'true' : 'false' }}"
             class="rounded-3xl border border-white/10 bg-zinc-950 p-5 sm:p-7"
         >
             <div class="admin-section-header flex flex-wrap items-start justify-between gap-4">
@@ -82,17 +88,24 @@
                     <div class="space-y-5 pt-5">
                         <form method="POST" action="{{ route('admin.users.store') }}" class="grid gap-4 rounded-2xl border border-white/10 bg-black/40 p-4 md:grid-cols-2">
                             @csrf
+                            <input type="hidden" name="form_scope" value="manage-admins">
                             <label class="text-xs text-zinc-300">Nama admin
-                                <input name="name" value="{{ old('name') }}" required maxlength="255" autocomplete="name" class="mt-1.5 w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-white">
-                                @error('name') <span class="mt-1 block text-red-300">{{ $message }}</span> @enderror
+                                <input name="name" value="{{ old('form_scope') === 'manage-admins' ? old('name') : '' }}" required maxlength="255" autocomplete="name" class="mt-1.5 w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-white">
+                                @if (old('form_scope') === 'manage-admins' || ! old('form_scope'))
+                                    @error('name') <span class="mt-1 block text-red-300">{{ $message }}</span> @enderror
+                                @endif
                             </label>
                             <label class="text-xs text-zinc-300">Email admin
-                                <input type="email" name="email" value="{{ old('email') }}" required maxlength="255" autocomplete="email" class="mt-1.5 w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-white">
-                                @error('email') <span class="mt-1 block text-red-300">{{ $message }}</span> @enderror
+                                <input type="email" name="email" value="{{ old('form_scope') === 'manage-admins' ? old('email') : '' }}" required maxlength="255" autocomplete="email" class="mt-1.5 w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-white">
+                                @if (old('form_scope') === 'manage-admins' || ! old('form_scope'))
+                                    @error('email') <span class="mt-1 block text-red-300">{{ $message }}</span> @enderror
+                                @endif
                             </label>
                             <label class="text-xs text-zinc-300">Password (minimal 12 karakter)
                                 <input type="password" name="password" required minlength="12" autocomplete="new-password" class="mt-1.5 w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-white">
-                                @error('password') <span class="mt-1 block text-red-300">{{ $message }}</span> @enderror
+                                @if (old('form_scope') === 'manage-admins' || ! old('form_scope'))
+                                    @error('password') <span class="mt-1 block text-red-300">{{ $message }}</span> @enderror
+                                @endif
                             </label>
                             <label class="text-xs text-zinc-300">Konfirmasi password
                                 <input type="password" name="password_confirmation" required minlength="12" autocomplete="new-password" class="mt-1.5 w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-white">
@@ -133,6 +146,98 @@
                                 </article>
                             @empty
                                 <p class="text-sm text-zinc-400">Belum ada akun admin.</p>
+                            @endforelse
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section
+            data-admin-section="manage-panitia"
+            data-force-open="{{ old('form_scope') === 'manage-panitia' || $errors->has('username') ? 'true' : 'false' }}"
+            class="rounded-3xl border border-white/10 bg-zinc-950 p-5 sm:p-7"
+        >
+            <div class="admin-section-header flex flex-wrap items-start justify-between gap-4">
+                <div>
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <h2 class="font-manrope text-lg font-bold text-white">Kelola akun panitia</h2>
+                        <span class="rounded-full border border-white/10 bg-white/5 px-2.5 py-0.5 text-[11px] font-medium text-zinc-300">{{ $panitiaUsers->count() }} akun</span>
+                    </div>
+                    <p class="mt-1 text-sm text-zinc-400">Buat akun panitia dengan username dan password tanpa perlu Gmail. Panitia memiliki akses QR scanner serta CRUD daftar peserta.</p>
+                </div>
+                <button
+                    type="button"
+                    data-admin-section-toggle
+                    data-cta-enhanced="true"
+                    aria-expanded="true"
+                    aria-controls="section-body-manage-panitia"
+                    class="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-xs font-medium text-zinc-200 transition hover:border-[#ef233c]/60 hover:bg-white/10 hover:text-white"
+                >
+                    <span data-toggle-label>Minimize</span>
+                    <svg class="admin-section-chevron h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="m6 9 6 6 6-6" />
+                    </svg>
+                </button>
+            </div>
+
+            <div id="section-body-manage-panitia" data-admin-section-body class="admin-section-body">
+                <div class="admin-section-inner">
+                    <div class="space-y-5 pt-5">
+                        <form method="POST" action="{{ route('admin.panitia.store') }}" class="grid gap-4 rounded-2xl border border-white/10 bg-black/40 p-4 md:grid-cols-2">
+                            @csrf
+                            <input type="hidden" name="form_scope" value="manage-panitia">
+                            <label class="text-xs text-zinc-300">Nama panitia
+                                <input name="name" value="{{ old('form_scope') === 'manage-panitia' ? old('name') : '' }}" required maxlength="255" autocomplete="name" class="mt-1.5 w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-white">
+                                @if (old('form_scope') === 'manage-panitia')
+                                    @error('name') <span class="mt-1 block text-red-300">{{ $message }}</span> @enderror
+                                @endif
+                            </label>
+                            <label class="text-xs text-zinc-300">Username panitia (tanpa spasi)
+                                <input name="username" value="{{ old('form_scope') === 'manage-panitia' ? old('username') : '' }}" required maxlength="60" autocomplete="off" placeholder="mis. panitia_01" class="mt-1.5 w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-white">
+                                @error('username') <span class="mt-1 block text-red-300">{{ $message }}</span> @enderror
+                            </label>
+                            <label class="text-xs text-zinc-300">Password (minimal 8 karakter)
+                                <input type="password" name="password" required minlength="8" autocomplete="new-password" class="mt-1.5 w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-white">
+                                @if (old('form_scope') === 'manage-panitia')
+                                    @error('password') <span class="mt-1 block text-red-300">{{ $message }}</span> @enderror
+                                @endif
+                            </label>
+                            <label class="text-xs text-zinc-300">Konfirmasi password
+                                <input type="password" name="password_confirmation" required minlength="8" autocomplete="new-password" class="mt-1.5 w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-white">
+                            </label>
+                            <button class="rounded-full bg-[#ef233c] px-5 py-3 text-sm font-bold text-white transition hover:bg-red-600 md:col-span-2">Tambah panitia</button>
+                        </form>
+
+                        <div class="grid gap-4 lg:grid-cols-2">
+                            @forelse ($panitiaUsers as $panitia)
+                                <article class="space-y-4 rounded-2xl border border-white/10 p-4">
+                                    <form method="POST" action="{{ route('admin.panitia.update', $panitia) }}" class="grid gap-3 sm:grid-cols-2">
+                                        @csrf
+                                        @method('PUT')
+                                        <input type="hidden" name="form_scope" value="manage-panitia">
+                                        <label class="text-xs text-zinc-300">Nama
+                                            <input name="name" value="{{ $panitia->name }}" required maxlength="255" class="mt-1.5 w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-white">
+                                        </label>
+                                        <label class="text-xs text-zinc-300">Username
+                                            <input name="username" value="{{ $panitia->username }}" required maxlength="60" class="mt-1.5 w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-white">
+                                        </label>
+                                        <label class="text-xs text-zinc-300">Password baru (opsional)
+                                            <input type="password" name="password" minlength="8" autocomplete="new-password" class="mt-1.5 w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-white">
+                                        </label>
+                                        <label class="text-xs text-zinc-300">Konfirmasi password baru
+                                            <input type="password" name="password_confirmation" minlength="8" autocomplete="new-password" class="mt-1.5 w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-white">
+                                        </label>
+                                        <button class="rounded-full border border-white/15 px-4 py-2.5 text-xs font-semibold text-white transition hover:border-[#ef233c] sm:col-span-2">Simpan perubahan</button>
+                                    </form>
+                                    <form method="POST" action="{{ route('admin.panitia.destroy', $panitia) }}" onsubmit="return confirm('Hapus akun panitia {{ $panitia->name }}?')">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button class="rounded-full border border-red-500/30 px-4 py-2.5 text-xs font-semibold text-red-200 transition hover:bg-red-500/10">Hapus panitia</button>
+                                    </form>
+                                </article>
+                            @empty
+                                <p class="text-sm text-zinc-400">Belum ada akun panitia.</p>
                             @endforelse
                         </div>
                     </div>
@@ -416,89 +521,14 @@
             </div>
         </section>
 
-        <section
-            data-admin-section="participants"
-            data-bulk-selection-group="participants"
-            data-force-open="{{ request()->has('page') || $errors->has('registration_ids') || $errors->has('registration_ids.0') ? 'true' : 'false' }}"
-            class="overflow-hidden rounded-3xl border border-white/10 bg-zinc-950"
-        >
-            <div class="admin-section-header flex flex-wrap items-center justify-between gap-4 border-b border-white/10 px-5 py-4 transition-colors">
-                <div class="flex flex-wrap items-center gap-2.5">
-                    <h2 class="font-manrope text-lg font-bold text-white">Daftar peserta</h2>
-                    <span class="rounded-full border border-white/10 bg-white/5 px-2.5 py-0.5 text-[11px] font-medium text-zinc-300">{{ $registrations->total() }} peserta</span>
-                </div>
-                <button
-                    type="button"
-                    data-admin-section-toggle
-                    data-cta-enhanced="true"
-                    aria-expanded="true"
-                    aria-controls="section-body-participants"
-                    class="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-xs font-medium text-zinc-200 transition hover:border-[#ef233c]/60 hover:bg-white/10 hover:text-white"
-                >
-                    <span data-toggle-label>Minimize</span>
-                    <svg class="admin-section-chevron h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="m6 9 6 6 6-6" />
-                    </svg>
-                </button>
-            </div>
+        @include('partials.qr-scanner', ['events' => $events])
 
-            <div id="section-body-participants" data-admin-section-body class="admin-section-body">
-                <div class="admin-section-inner">
-                    <div class="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
-                        <form id="bulk-delete-form" method="POST" action="{{ route('admin.registrations.bulk-destroy') }}" onsubmit="return confirm('Hapus permanen semua peserta yang dipilih? Data tiket, absensi, dan survei mereka juga akan dihapus.')">
-                            @csrf
-                            @method('DELETE')
-                            <button type="submit" data-bulk-delete-button data-label="Hapus peserta terpilih" disabled class="rounded-full border border-red-500/30 px-4 py-2 text-xs font-semibold text-red-200 transition hover:bg-red-500/10 disabled:cursor-not-allowed disabled:opacity-40">Hapus peserta terpilih (0)</button>
-                        </form>
-                        <p class="text-xs text-zinc-400">Pilih peserta pada halaman ini untuk menghapus beberapa sekaligus.</p>
-                        @error('registration_ids')
-                            <p class="w-full text-xs text-red-300">{{ $message }}</p>
-                        @enderror
-                        @error('registration_ids.0')
-                            <p class="w-full text-xs text-red-300">{{ $message }}</p>
-                        @enderror
-                    </div>
-                    <div class="overflow-x-auto">
-                        <table class="w-full min-w-[720px] text-left text-xs">
-                            <thead class="bg-white/5 text-zinc-400">
-                                <tr>
-                                    <th class="px-5 py-3">
-                                        <input type="checkbox" data-bulk-select-all aria-label="Pilih semua peserta di halaman ini" class="accent-[#ef233c]">
-                                    </th>
-                                    <th class="px-5 py-3">Peserta</th>
-                                    <th class="px-4 py-3">Event</th>
-                                    <th class="px-4 py-3">Masuk</th>
-                                    <th class="px-4 py-3">Pulang</th>
-                                    <th class="px-5 py-3">Aksi</th>
-                                </tr>
-                            </thead>
-                            <tbody class="divide-y divide-white/5 text-zinc-300">
-                                @forelse ($registrations as $registration)
-                                    <tr>
-                                        <td class="px-5 py-3">
-                                            <input type="checkbox" name="registration_ids[]" value="{{ $registration->id }}" form="bulk-delete-form" data-bulk-selection-item aria-label="Pilih {{ $registration->name }}" class="accent-[#ef233c]">
-                                        </td>
-                                        <td class="px-5 py-3"><span class="font-semibold text-white">{{ $registration->name }}</span><br>{{ $registration->email }}</td>
-                                        <td class="px-4 py-3">{{ $registration->event?->title ?? 'Event dihapus' }}</td>
-                                        <td class="px-4 py-3">{{ $registration->checked_in_at?->format('d/m/Y H:i') ?? '—' }}</td>
-                                        <td class="px-4 py-3">{{ $registration->checked_out_at?->format('d/m/Y H:i') ?? '—' }}</td>
-                                        <td class="px-5 py-3">
-                                            <form method="POST" action="{{ route('admin.registrations.destroy', $registration) }}" onsubmit="return confirm('Hapus pendaftaran peserta ini secara permanen? Tiket, absensi, dan survei juga akan dihapus.')">
-                                                @csrf
-                                                @method('DELETE')
-                                                <button class="rounded-full border border-red-500/30 px-3 py-2 text-xs font-semibold text-red-200 transition hover:bg-red-500/10">Hapus peserta</button>
-                                            </form>
-                                        </td>
-                                    </tr>
-                                @empty
-                                    <tr><td colspan="6" class="px-5 py-6 text-center text-zinc-500">Belum ada pendaftar.</td></tr>
-                                @endforelse
-                            </tbody>
-                        </table>
-                    </div>
-                    <div class="px-5 py-4">{{ $registrations->links() }}</div>
-                </div>
-            </div>
-        </section>
+        @include('partials.participant-crud', [
+            'routePrefix' => 'admin',
+            'events' => $events,
+            'registrations' => $registrations,
+            'participantSearch' => $participantSearch,
+            'participantEventId' => $participantEventId,
+        ])
     </section>
 @endsection

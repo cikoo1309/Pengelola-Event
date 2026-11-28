@@ -240,7 +240,7 @@ if (testimonialSection) {
 const scannerContainer = document.querySelector('[data-attendance-url]');
 
 if (scannerContainer) {
-    const scanUrl = scannerContainer.dataset.attendanceUrl;
+    const scannerEventSelect = document.getElementById('scanner-event-select');
     const actionSelect = document.getElementById('attendance-action');
     const startButton = document.getElementById('start-scanner');
     const stopButton = document.getElementById('stop-scanner');
@@ -253,6 +253,19 @@ if (scannerContainer) {
     let scannerRunning = false;
     let scanInProgress = false;
 
+    if (scannerEventSelect) {
+        const syncAttendanceUrl = () => {
+            const selectedOption = scannerEventSelect.selectedOptions[0];
+
+            if (selectedOption?.dataset.attendanceUrl) {
+                scannerContainer.dataset.attendanceUrl = selectedOption.dataset.attendanceUrl;
+            }
+        };
+
+        syncAttendanceUrl();
+        scannerEventSelect.addEventListener('change', syncAttendanceUrl);
+    }
+
     const showResult = (message, success) => {
         result.textContent = message;
         result.classList.remove('hidden', 'border-emerald-500/30', 'bg-emerald-500/10', 'text-emerald-200', 'border-red-500/30', 'bg-red-500/10', 'text-red-200');
@@ -262,6 +275,13 @@ if (scannerContainer) {
     };
 
     const submitTicket = async (ticketToken) => {
+        const scanUrl = scannerContainer.dataset.attendanceUrl;
+
+        if (!scanUrl) {
+            showResult('Pilih event terlebih dahulu sebelum memindai.', false);
+            return;
+        }
+
         if (scanInProgress) return;
         scanInProgress = true;
 

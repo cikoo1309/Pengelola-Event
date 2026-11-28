@@ -2,11 +2,14 @@
 
 use App\Http\Controllers\Admin\AdminUserController;
 use App\Http\Controllers\Admin\EventController;
+use App\Http\Controllers\Admin\PanitiaUserController;
 use App\Http\Controllers\Admin\RegistrationController;
 use App\Http\Controllers\Admin\TestimonialController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CertificateController;
 use App\Http\Controllers\OrganizerScannerController;
+use App\Http\Controllers\Panitia\DashboardController as PanitiaDashboardController;
+use App\Http\Controllers\Panitia\ScannerController as PanitiaScannerController;
 use App\Http\Controllers\PublicRegistrationController;
 use App\Http\Controllers\SurveyController;
 use App\Http\Controllers\TicketController;
@@ -54,6 +57,11 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     Route::post('/admins', [AdminUserController::class, 'store'])->name('users.store');
     Route::put('/admins/{user}', [AdminUserController::class, 'update'])->name('users.update');
     Route::delete('/admins/{user}', [AdminUserController::class, 'destroy'])->name('users.destroy');
+    Route::post('/panitia', [PanitiaUserController::class, 'store'])->name('panitia.store');
+    Route::put('/panitia/{user}', [PanitiaUserController::class, 'update'])->name('panitia.update');
+    Route::delete('/panitia/{user}', [PanitiaUserController::class, 'destroy'])->name('panitia.destroy');
+    Route::post('/registrations', [RegistrationController::class, 'store'])->name('registrations.store');
+    Route::put('/registrations/{registration}', [RegistrationController::class, 'update'])->name('registrations.update');
     Route::delete('/registrations/bulk-delete', [RegistrationController::class, 'bulkDestroy'])->name('registrations.bulk-destroy');
     Route::delete('/registrations/{registration}', [RegistrationController::class, 'destroy'])->name('registrations.destroy');
     Route::post('/events', [EventController::class, 'store'])->name('events.store');
@@ -66,6 +74,17 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     Route::put('/testimonials/{testimonial}', [TestimonialController::class, 'update'])->name('testimonials.update');
     Route::delete('/testimonials/bulk-delete', [TestimonialController::class, 'bulkDestroy'])->name('testimonials.bulk-destroy');
     Route::delete('/testimonials/{testimonial}', [TestimonialController::class, 'destroy'])->name('testimonials.destroy');
+});
+
+Route::prefix('panitia')->name('panitia.')->middleware(['auth', 'panitia'])->group(function (): void {
+    Route::get('/', [PanitiaDashboardController::class, 'index'])->name('index');
+    Route::post('/events/{event}/attendance', [PanitiaScannerController::class, 'recordAttendance'])
+        ->middleware('throttle:60,1')
+        ->name('scanner.attendance');
+    Route::post('/registrations', [RegistrationController::class, 'store'])->name('registrations.store');
+    Route::put('/registrations/{registration}', [RegistrationController::class, 'update'])->name('registrations.update');
+    Route::delete('/registrations/bulk-delete', [RegistrationController::class, 'bulkDestroy'])->name('registrations.bulk-destroy');
+    Route::delete('/registrations/{registration}', [RegistrationController::class, 'destroy'])->name('registrations.destroy');
 });
 
 Route::get('/scan/{token}', [OrganizerScannerController::class, 'show'])

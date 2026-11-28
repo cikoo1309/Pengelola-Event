@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -9,10 +10,10 @@ use Illuminate\View\View;
 
 class AuthController extends Controller
 {
-    public function create(): View|RedirectResponse
+    public function create(Request $request): View|RedirectResponse
     {
         if (Auth::check()) {
-            return redirect()->route('admin.index');
+            return redirect($this->redirectPathForUser($request->user()));
         }
 
         return view('auth.login');
@@ -21,27 +22,32 @@ class AuthController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $credentials = $request->validate([
-            'email' => ['required', 'email'],
+            'email' => ['required', 'string', 'max:255'],
             'password' => ['required', 'string'],
         ]);
 
-        if (! Auth::attempt($credentials, $request->boolean('remember'))) {
+        $identifier = mb_strtolower(trim($credentials['email']));
+        $loginField = filter_var($identifier, FILTER_VALIDATE_EMAIL) ? 'email' : 'username';
+
+        if (! Auth::attempt([$loginField => $identifier, 'password' => $credentials['password']], $request->boolean('remember'))) {
             return back()
-                ->withErrors(['email' => 'Email atau password tidak sesuai.'])
+                ->withErrors(['email' => 'Email/username atau password tidak sesuai.'])
                 ->onlyInput('email');
         }
 
         $request->session()->regenerate();
 
-        if (! $request->user()->isAdmin()) {
+        $user = $request->user();
+
+        if (! $user?->canAccessPanitiaPanel()) {
             Auth::logout();
             $request->session()->invalidate();
             $request->session()->regenerateToken();
 
-            return back()->withErrors(['email' => 'Akun ini tidak memiliki akses admin.']);
+            return back()->withErrors(['email' => 'Akun ini tidak memiliki akses pengelola.']);
         }
 
-        return redirect()->intended(route('admin.index'));
+        return redirect()->intended($this->redirectPathForUser($user));
     }
 
     public function destroy(Request $request): RedirectResponse
@@ -51,5 +57,18 @@ class AuthController extends Controller
         $request->session()->regenerateToken();
 
         return redirect()->route('home');
+    }
+
+    private function redirectPathForUser(?User $user): string
+    {
+        if ($user?->isAdmin()) {
+            return route('admin.index');
+        }
+
+        if ($user?->isPanitia()) {
+            return route('panitia.index');
+        }
+
+        return route('home');
     }
 }
