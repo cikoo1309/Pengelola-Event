@@ -44,14 +44,15 @@
 
         <div data-event-panel="upcoming">
             <div id="stacking-cards-wrapper" class="relative space-y-16 pb-16 sm:space-y-24">
-            @forelse ($events as $event)
-                <?php $stackIndex = $loop->index + 1; ?>
-                <?php $stackTop = 76 + ($loop->index * 22); ?>
-                <?php $stackSmTop = 88 + ($loop->index * 26); ?>
-                <article data-event-item data-event-search="{{ $event->title }} {{ $event->description }} {{ $event->venue }}" class="stack-card top-[{{ $stackTop }}px] sm:top-[{{ $stackSmTop }}px] z-{{ $stackIndex }} group relative isolate overflow-hidden p-6 sm:p-9 border border-white/15 border-t-white/25 bg-[#0b0b0e] bg-gradient-to-br from-zinc-900 via-[#0b0b0e] to-black hover:border-[#ef233c]/60 rounded-3xl shadow-[0_-15px_40px_rgba(0,0,0,0.9)] mb-0">
+            @forelse ($events as $stackIndex => $event)
+                @php
+                    $stackTop = 76 + ($stackIndex * 22);
+                    $stackSmTop = 88 + ($stackIndex * 26);
+                @endphp
+                <article data-event-item data-event-search="{{ $event->title }} {{ $event->description }} {{ $event->venue }}" class="stack-card top-[{{ $stackTop }}px] sm:top-[{{ $stackSmTop }}px] z-{{ $stackIndex + 1 }} group relative isolate overflow-hidden p-6 sm:p-9 border border-white/15 border-t-white/25 bg-[#0b0b0e] bg-gradient-to-br from-zinc-900 via-[#0b0b0e] to-black hover:border-[#ef233c]/60 rounded-3xl shadow-[0_-15px_40px_rgba(0,0,0,0.9)] mb-0">
                     @if ($event->image_path)
                         <div class="pointer-events-none absolute inset-0 z-0" aria-hidden="true">
-                            <img src="{{ Storage::disk('public')->url($event->image_path) }}" alt="" class="h-full w-full object-cover opacity-40 mix-blend-screen transition duration-700 group-hover:scale-[1.03] group-hover:opacity-50">
+                            <img src="{{ asset('storage/' . $event->image_path) }}" alt="" class="h-full w-full object-cover opacity-40 mix-blend-screen transition duration-700 group-hover:scale-[1.03] group-hover:opacity-50">
                             <div class="absolute inset-0 bg-gradient-to-r from-[#0b0b0e] via-[#0b0b0e]/85 to-[#0b0b0e]/25"></div>
                             <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-[#0b0b0e]/20"></div>
                         </div>
@@ -89,7 +90,7 @@
                     <article data-event-item data-event-search="{{ $event->title }} {{ $event->description }} {{ $event->venue }}" class="group relative isolate flex min-h-64 flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#0b0b0e] p-5 transition hover:-translate-y-1 hover:border-[#ef233c]/50">
                         @if ($event->image_path)
                             <div class="pointer-events-none absolute inset-0 z-0" aria-hidden="true">
-                                <img src="{{ Storage::disk('public')->url($event->image_path) }}" alt="" class="h-full w-full object-cover opacity-35 mix-blend-screen transition duration-500 group-hover:scale-105 group-hover:opacity-45">
+                                <img src="{{ asset('storage/' . $event->image_path) }}" alt="" class="h-full w-full object-cover opacity-35 mix-blend-screen transition duration-500 group-hover:scale-105 group-hover:opacity-45">
                                 <div class="absolute inset-0 bg-gradient-to-t from-[#0b0b0e] via-[#0b0b0e]/85 to-[#0b0b0e]/35"></div>
                             </div>
                         @endif
