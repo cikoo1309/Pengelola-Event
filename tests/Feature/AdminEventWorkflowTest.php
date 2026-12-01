@@ -4,6 +4,19 @@ use App\Models\Event;
 use App\Models\Registration;
 use App\Models\Testimonial;
 use App\Models\User;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+
+function eventImageUpload(): UploadedFile
+{
+    $imageContents = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADUlEQVR4nGP4z8AAAAMBAQDJ/pLvAAAAAElFTkSuQmCC', true);
+
+    if ($imageContents === false) {
+        throw new RuntimeException('Invalid test image fixture.');
+    }
+
+    return UploadedFile::fake()->createWithContent('seminar-ai.png', $imageContents);
+}
 
 function adminAccount(): User
 {
@@ -79,6 +92,99 @@ test('admin can create update and delete events without deleting attendee record
 
     expect(Event::withTrashed()->findOrFail($event->id)->trashed())->toBeTrue()
         ->and(Registration::count())->toBe(1);
+});
+
+test('admin can upload an event photo that is displayed blended into its public card', function () {
+    Storage::fake('public');
+    $admin = adminAccount();
+
+    $this->actingAs($admin)
+        ->get(route('admin.index'))
+        ->assertOk()
+        ->assertSee('Foto event')
+        ->assertSee('enctype="multipart/form-data"', false);
+
+    $this->actingAs($admin)->post(route('admin.events.store'), [
+        'title' => 'Event Dengan Foto',
+        'starts_at' => now()->addMonths(2)->format('Y-m-d H:i:s'),
+        'venue' => 'Bandung',
+        'description' => 'Event dengan foto seminar.',
+        'registration_open' => '1',
+        'image' => eventImageUpload(),
+    ])->assertRedirect(route('admin.index'));
+
+    $event = Event::query()->where('title', 'Event Dengan Foto')->sole();
+    $imageUrl = Storage::disk('public')->url($event->image_path);
+
+    expect($event->image_path)->toStartWith('events/');
+    Storage::disk('public')->assertExists($event->image_path);
+
+    $this->get(route('home'))
+        ->assertOk()
+        ->assertSee($imageUrl, false)
+        ->assertSee('mix-blend-screen', false)
+        ->assertSee('Event Dengan Foto');
+});
+
+test('admin can replace or remove an event photo', function () {
+    Storage::fake('public');
+    $admin = adminAccount();
+
+    $this->actingAs($admin)->post(route('admin.events.store'), [
+        'title' => 'Event Foto',
+        'starts_at' => now()->addMonths(2)->format('Y-m-d H:i:s'),
+        'venue' => 'Jakarta',
+        'registration_open' => '1',
+        'image' => eventImageUpload(),
+    ])->assertRedirect(route('admin.index'));
+
+    $event = Event::query()->where('title', 'Event Foto')->sole();
+    $originalImagePath = $event->image_path;
+
+    $this->put(route('admin.events.update', $event), [
+        'title' => $event->title,
+        'starts_at' => $event->starts_at->format('Y-m-d H:i:s'),
+        'venue' => $event->venue,
+        'registration_open' => '1',
+        'image' => eventImageUpload(),
+    ])->assertRedirect(route('admin.index'));
+
+    $replacementImagePath = $event->fresh()->image_path;
+
+    expect($replacementImagePath)->not->toBe($originalImagePath);
+    Storage::disk('public')->assertMissing($originalImagePath);
+    Storage::disk('public')->assertExists($replacementImagePath);
+
+    $this->put(route('admin.events.update', $event), [
+        'title' => $event->title,
+        'starts_at' => $event->starts_at->format('Y-m-d H:i:s'),
+        'venue' => $event->venue,
+        'registration_open' => '1',
+        'remove_image' => '1',
+    ])->assertRedirect(route('admin.index'));
+
+    expect($event->fresh()->image_path)->toBeNull();
+    Storage::disk('public')->assertMissing($replacementImagePath);
+});
+
+test('event photo upload rejects non-image files without creating an event', function () {
+    Storage::fake('public');
+    $admin = adminAccount();
+
+    $this->actingAs($admin)
+        ->from(route('admin.index'))
+        ->post(route('admin.events.store'), [
+            'title' => 'Event Tidak Valid',
+            'starts_at' => now()->addMonths(2)->format('Y-m-d H:i:s'),
+            'venue' => 'Jakarta',
+            'registration_open' => '1',
+            'image' => UploadedFile::fake()->create('not-an-image.txt', 10, 'text/plain'),
+        ])
+        ->assertRedirect(route('admin.index'))
+        ->assertSessionHasErrors('image');
+
+    expect(Event::query()->where('title', 'Event Tidak Valid')->exists())->toBeFalse();
+    Storage::disk('public')->assertDirectoryEmpty('events');
 });
 
 test('admin can delete all event participants while preserving testimonials', function () {

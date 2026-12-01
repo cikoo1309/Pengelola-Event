@@ -247,7 +247,7 @@
 
         <section
             data-admin-section="create-event"
-            data-force-open="{{ $errors->hasAny(['title', 'starts_at', 'venue', 'description']) ? 'true' : 'false' }}"
+            data-force-open="{{ $errors->hasAny(['title', 'starts_at', 'venue', 'description', 'image']) ? 'true' : 'false' }}"
             class="rounded-3xl border border-white/10 bg-zinc-950 p-5 sm:p-7"
         >
             <div class="admin-section-header flex flex-wrap items-start justify-between gap-4">
@@ -272,7 +272,7 @@
 
             <div id="section-body-create-event" data-admin-section-body class="admin-section-body">
                 <div class="admin-section-inner">
-                    <form method="POST" action="{{ route('admin.events.store') }}" class="grid gap-4 pt-5 md:grid-cols-2">
+                    <form method="POST" action="{{ route('admin.events.store') }}" enctype="multipart/form-data" class="grid gap-4 pt-5 md:grid-cols-2">
                         @csrf
                         <label class="text-xs text-zinc-300">Nama event
                             <input name="title" value="{{ old('title') }}" required maxlength="255" class="mt-1.5 w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-white">
@@ -290,6 +290,10 @@
                             <textarea name="description" rows="2" maxlength="5000" class="mt-1.5 w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-white">{{ old('description') }}</textarea>
                             @error('description') <span class="mt-1 block text-red-300">{{ $message }}</span> @enderror
                         </label>
+                        <label class="text-xs text-zinc-300 md:col-span-2">Foto event (opsional, JPG/PNG/WEBP, maks. 5 MB)
+                            <input type="file" name="image" accept="image/jpeg,image/png,image/webp" class="mt-1.5 block w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-zinc-300 file:mr-3 file:rounded-lg file:border-0 file:bg-[#ef233c] file:px-3 file:py-2 file:text-xs file:font-semibold file:text-white">
+                            @error('image') <span class="mt-1 block text-red-300">{{ $message }}</span> @enderror
+                        </label>
                         <label class="flex items-center gap-2 text-xs text-zinc-300 md:col-span-2">
                             <input type="checkbox" name="registration_open" value="1" checked class="accent-[#ef233c]">
                             Buka pendaftaran
@@ -303,7 +307,7 @@
         <section
             data-admin-section="manage-events"
             data-bulk-selection-group="events"
-            data-force-open="{{ session('scannerLink') || $errors->has('event_ids') || $errors->has('event_ids.*') ? 'true' : 'false' }}"
+            data-force-open="{{ session('scannerLink') || $errors->hasAny(['image', 'event_ids']) || $errors->has('event_ids.*') ? 'true' : 'false' }}"
             class="rounded-3xl border border-white/10 bg-zinc-950 p-5 sm:p-7"
         >
             <div class="admin-section-header flex flex-wrap items-start justify-between gap-4">
@@ -359,7 +363,7 @@
                                     <input type="checkbox" name="event_ids[]" value="{{ $event->id }}" form="bulk-event-delete-form" data-bulk-selection-item aria-label="Pilih event {{ $event->title }}" class="accent-[#ef233c]">
                                     Pilih event ini
                                 </label>
-                                <form method="POST" action="{{ route('admin.events.update', $event) }}" class="grid gap-4 md:grid-cols-2">
+                                <form method="POST" action="{{ route('admin.events.update', $event) }}" enctype="multipart/form-data" class="grid gap-4 md:grid-cols-2">
                                     @csrf
                                     @method('PUT')
                                     <label class="text-xs text-zinc-300">Nama event
@@ -374,6 +378,21 @@
                                     <label class="text-xs text-zinc-300">Deskripsi
                                         <textarea name="description" rows="2" maxlength="5000" class="mt-1.5 w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-white">{{ $event->description }}</textarea>
                                     </label>
+                                    <div class="space-y-2 md:col-span-2">
+                                        @if ($event->image_path)
+                                            <img src="{{ Storage::disk('public')->url($event->image_path) }}" alt="Foto {{ $event->title }}" class="h-24 w-40 rounded-xl border border-white/10 object-cover">
+                                        @endif
+                                        <label class="block text-xs text-zinc-300">Ganti foto event (JPG/PNG/WEBP, maks. 5 MB)
+                                            <input type="file" name="image" accept="image/jpeg,image/png,image/webp" class="mt-1.5 block w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-zinc-300 file:mr-3 file:rounded-lg file:border-0 file:bg-[#ef233c] file:px-3 file:py-2 file:text-xs file:font-semibold file:text-white">
+                                            @error('image') <span class="mt-1 block text-red-300">{{ $message }}</span> @enderror
+                                        </label>
+                                        @if ($event->image_path)
+                                            <label class="flex items-center gap-2 text-xs text-zinc-300">
+                                                <input type="checkbox" name="remove_image" value="1" class="accent-[#ef233c]">
+                                                Hapus foto saat menyimpan
+                                            </label>
+                                        @endif
+                                    </div>
                                     <label class="flex items-center gap-2 text-xs text-zinc-300 md:col-span-2">
                                         <input type="checkbox" name="registration_open" value="1" @checked($event->registration_open) class="accent-[#ef233c]">
                                         Pendaftaran dibuka

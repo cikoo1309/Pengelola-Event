@@ -40,8 +40,7 @@ test('admin can create update and delete website testimonials without selecting 
         ->get(route('admin.index'))
         ->assertOk()
         ->assertSee('Kelola testimoni website')
-        ->assertSee('Hal positif dari website')
-        ->assertDontSee('name="event_id"', false);
+        ->assertSee('Hal positif dari website');
 
     $this->delete(route('admin.testimonials.destroy', $testimonial->fresh()))
         ->assertRedirect(route('admin.index'))

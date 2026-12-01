@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-#[Fillable(['title', 'description', 'starts_at', 'venue', 'registration_open', 'scanner_enabled'])]
+#[Fillable(['title', 'description', 'image_path', 'starts_at', 'venue', 'registration_open', 'scanner_enabled'])]
 class Event extends Model
 {
     use SoftDeletes;

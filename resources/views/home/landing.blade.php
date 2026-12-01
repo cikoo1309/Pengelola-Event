@@ -22,8 +22,15 @@
                 <?php $stackIndex = $loop->index + 1; ?>
                 <?php $stackTop = 76 + ($loop->index * 22); ?>
                 <?php $stackSmTop = 88 + ($loop->index * 26); ?>
-                <article class="stack-card top-[{{ $stackTop }}px] sm:top-[{{ $stackSmTop }}px] z-{{ $stackIndex }} group overflow-hidden p-6 sm:p-9 border border-white/15 border-t-white/25 bg-[#0b0b0e] bg-gradient-to-br from-zinc-900 via-[#0b0b0e] to-black hover:border-[#ef233c]/60 rounded-3xl shadow-[0_-15px_40px_rgba(0,0,0,0.9)] mb-0">
-                    <div class="flex flex-col justify-between gap-6 md:flex-row md:items-center">
+                <article class="stack-card top-[{{ $stackTop }}px] sm:top-[{{ $stackSmTop }}px] z-{{ $stackIndex }} group relative isolate overflow-hidden p-6 sm:p-9 border border-white/15 border-t-white/25 bg-[#0b0b0e] bg-gradient-to-br from-zinc-900 via-[#0b0b0e] to-black hover:border-[#ef233c]/60 rounded-3xl shadow-[0_-15px_40px_rgba(0,0,0,0.9)] mb-0">
+                    @if ($event->image_path)
+                        <div class="pointer-events-none absolute inset-0 z-0" aria-hidden="true">
+                            <img src="{{ Storage::disk('public')->url($event->image_path) }}" alt="" class="h-full w-full object-cover opacity-40 mix-blend-screen transition duration-700 group-hover:scale-[1.03] group-hover:opacity-50">
+                            <div class="absolute inset-0 bg-gradient-to-r from-[#0b0b0e] via-[#0b0b0e]/85 to-[#0b0b0e]/25"></div>
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-[#0b0b0e]/20"></div>
+                        </div>
+                    @endif
+                    <div class="relative z-10 flex flex-col justify-between gap-6 md:flex-row md:items-center">
                         <div class="max-w-3xl">
                             <p class="mb-2 text-xs font-semibold uppercase tracking-widest text-[#ef233c]">Seminar AI</p>
                             <h3 class="font-manrope text-xl font-bold text-white sm:text-2xl">{{ $event->title }}</h3>

@@ -9,10 +9,14 @@ use App\Models\Testimonial;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
+use RuntimeException;
 
 class EventController extends Controller
 {
@@ -62,14 +66,66 @@ class EventController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        Event::create($this->validatedEvent($request));
+        $validated = $this->validatedEvent($request);
+        $image = $validated['image'] ?? null;
+        unset($validated['image'], $validated['remove_image']);
+
+        $storedImagePath = null;
+        $eventSaved = false;
+
+        try {
+            DB::transaction(function () use ($image, $validated, &$storedImagePath): void {
+                if ($image instanceof UploadedFile) {
+                    $storedImagePath = $this->storeEventImage($image);
+                    $validated['image_path'] = $storedImagePath;
+                }
+
+                Event::create($validated);
+            });
+
+            $eventSaved = true;
+        } finally {
+            if (! $eventSaved && $storedImagePath !== null) {
+                $this->deleteEventImage($storedImagePath);
+            }
+        }
 
         return redirect()->route('admin.index')->with('status', 'Event berhasil dibuat.');
     }
 
     public function update(Request $request, Event $event): RedirectResponse
     {
-        $event->update($this->validatedEvent($request));
+        $validated = $this->validatedEvent($request);
+        $image = $validated['image'] ?? null;
+        $removeImage = (bool) ($validated['remove_image'] ?? false);
+        unset($validated['image'], $validated['remove_image']);
+
+        $previousImagePath = $event->image_path;
+        $storedImagePath = null;
+        $eventSaved = false;
+
+        try {
+            DB::transaction(function () use ($event, $image, $removeImage, $validated, &$storedImagePath): void {
+                if ($image instanceof UploadedFile) {
+                    $storedImagePath = $this->storeEventImage($image);
+                    $validated['image_path'] = $storedImagePath;
+                } elseif ($removeImage) {
+                    $validated['image_path'] = null;
+                }
+
+                $event->update($validated);
+            });
+
+            $eventSaved = true;
+        } finally {
+            if (! $eventSaved && $storedImagePath !== null) {
+                $this->deleteEventImage($storedImagePath);
+            }
+        }
+
+        if ($previousImagePath !== null && ($image instanceof UploadedFile || $removeImage)) {
+            $this->deleteEventImage($previousImagePath, $event->id);
+        }
 
         return redirect()->route('admin.index')->with('status', 'Event berhasil diperbarui.');
     }
@@ -170,11 +226,34 @@ class EventController extends Controller
         return $request->validate([
             'title' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string', 'max:5000'],
+            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120', 'dimensions:max_width=5000,max_height=5000'],
+            'remove_image' => ['sometimes', 'boolean'],
             'starts_at' => ['required', 'date'],
             'venue' => ['required', 'string', 'max:255'],
             'registration_open' => ['nullable', 'boolean'],
         ]) + [
             'registration_open' => $request->boolean('registration_open'),
         ];
+    }
+
+    private function storeEventImage(UploadedFile $image): string
+    {
+        $path = $image->storePublicly('events', 'public');
+
+        if (! is_string($path) || $path === '') {
+            throw new RuntimeException('Unable to store the uploaded event image.');
+        }
+
+        return $path;
+    }
+
+    private function deleteEventImage(string $path, ?int $eventId = null): void
+    {
+        if (! Storage::disk('public')->delete($path)) {
+            Log::warning('Unable to delete an event image from public storage.', [
+                'event_id' => $eventId,
+                'image_path' => $path,
+            ]);
+        }
     }
 }
