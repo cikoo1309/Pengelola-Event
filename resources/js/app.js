@@ -137,6 +137,81 @@ if (adminDashboard) {
     });
 }
 
+const eventBrowser = document.querySelector('[data-event-browser]');
+
+if (eventBrowser) {
+    const searchInput = eventBrowser.querySelector('[data-event-search-input]');
+    const modeButtons = Array.from(eventBrowser.querySelectorAll('[data-event-mode-button]'));
+    const panels = Array.from(document.querySelectorAll('[data-event-panel]'));
+    const resultCount = eventBrowser.querySelector('[data-event-result-count]');
+    let activeMode = 'upcoming';
+
+    const normalizeSearchText = (value) => value
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLocaleLowerCase('id-ID')
+        .trim();
+
+    const updateEventResults = () => {
+        const query = normalizeSearchText(searchInput?.value ?? '');
+        let visibleCount = 0;
+
+        panels.forEach((panel) => {
+            const isActivePanel = panel.dataset.eventPanel === activeMode;
+            panel.hidden = !isActivePanel;
+
+            const eventItems = Array.from(panel.querySelectorAll('[data-event-item]'));
+            const emptyState = panel.querySelector('[data-event-empty-state]');
+            const noResults = panel.querySelector('[data-event-no-results]');
+
+            eventItems.forEach((eventItem) => {
+                const searchableText = normalizeSearchText(eventItem.dataset.eventSearch ?? '');
+                const matches = isActivePanel && searchableText.includes(query);
+                eventItem.hidden = !matches;
+
+                if (matches) {
+                    visibleCount += 1;
+                }
+            });
+
+            if (emptyState) {
+                emptyState.hidden = query !== '';
+            }
+
+            if (noResults) {
+                noResults.hidden = query === '' || !isActivePanel || visibleCount > 0;
+            }
+        });
+
+        if (resultCount) {
+            resultCount.textContent = `${visibleCount} event ditemukan`;
+        }
+
+        modeButtons.forEach((button) => {
+            const isPressed = button.dataset.eventModeButton === activeMode;
+            button.setAttribute('aria-pressed', String(isPressed));
+            button.classList.toggle('border-[#ef233c]/50', isPressed);
+            button.classList.toggle('bg-[#ef233c]/15', isPressed);
+            button.classList.toggle('text-white', isPressed);
+            button.classList.toggle('border-white/15', !isPressed);
+            button.classList.toggle('bg-white/5', !isPressed);
+            button.classList.toggle('text-zinc-300', !isPressed);
+        });
+
+        window.dispatchEvent(new Event('aivent:events-filtered'));
+    };
+
+    searchInput?.addEventListener('input', updateEventResults);
+    modeButtons.forEach((button) => {
+        button.addEventListener('click', () => {
+            activeMode = button.dataset.eventModeButton;
+            updateEventResults();
+        });
+    });
+
+    updateEventResults();
+}
+
 document.querySelectorAll('[data-bulk-selection-group]').forEach((selectionGroup) => {
     const checkboxes = Array.from(selectionGroup.querySelectorAll('[data-bulk-selection-item]'));
     const selectAll = selectionGroup.querySelector('[data-bulk-select-all]');

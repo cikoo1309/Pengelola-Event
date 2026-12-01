@@ -21,12 +21,15 @@ class PublicRegistrationController extends Controller
 
     public function index(): View
     {
+        $allEvents = Event::query()
+            ->orderBy('starts_at')
+            ->get();
+
         return view('welcome', [
-            'events' => Event::query()
-                ->where('registration_open', true)
-                ->where('starts_at', '>', now())
-                ->orderBy('starts_at')
-                ->get(),
+            'events' => $allEvents
+                ->filter(fn (Event $event): bool => $event->registration_open && $event->starts_at->isFuture())
+                ->values(),
+            'allEvents' => $allEvents,
             'testimonials' => Testimonial::query()
                 ->orderByDesc('id')
                 ->get(),

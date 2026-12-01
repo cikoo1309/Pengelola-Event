@@ -12,17 +12,43 @@
     </div>
 
     <div id="event-mendatang" class="mx-auto max-w-6xl scroll-mt-24 px-4 pb-8 sm:px-6">
-        <div class="mb-6">
-            <h2 class="font-manrope text-2xl font-bold text-white">Event mendatang</h2>
-            <p class="mt-1 text-sm text-zinc-400">Informasi event berasal dari jadwal yang dikelola admin.</p>
+        <div class="mb-6 flex flex-col gap-5">
+            <div>
+                <h2 class="font-manrope text-2xl font-bold text-white">Event seminar</h2>
+                <p class="mt-1 text-sm text-zinc-400">Cari berdasarkan judul, deskripsi, atau lokasi. Pilih tampilan kartu atau lihat semua event.</p>
+            </div>
+            <div data-event-browser class="grid gap-4 rounded-2xl border border-white/10 bg-zinc-950/80 p-4 sm:p-5">
+                <label class="block text-xs font-medium text-zinc-300">
+                    Cari event
+                    <input
+                        type="search"
+                        data-event-search-input
+                        placeholder="Contoh: seminar AI, coding, Jakarta..."
+                        autocomplete="off"
+                        class="mt-1.5 w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-white placeholder:text-zinc-500 focus:border-[#ef233c]/60 focus:outline-none focus:ring-2 focus:ring-[#ef233c]/20"
+                    >
+                </label>
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex flex-wrap gap-2" role="group" aria-label="Mode tampilan event">
+                        <button type="button" data-event-mode-button="upcoming" aria-pressed="true" class="rounded-full border border-[#ef233c]/50 bg-[#ef233c]/15 px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#ef233c]/25">
+                            Kartu mendatang
+                        </button>
+                        <button type="button" data-event-mode-button="all" aria-pressed="false" class="rounded-full border border-white/15 bg-white/5 px-4 py-2 text-xs font-semibold text-zinc-300 transition hover:border-[#ef233c]/50 hover:text-white">
+                            Semua event
+                        </button>
+                    </div>
+                    <p data-event-result-count aria-live="polite" class="text-xs text-zinc-400">{{ $events->count() }} event mendatang</p>
+                </div>
+            </div>
         </div>
 
-        <div id="stacking-cards-wrapper" class="relative space-y-16 sm:space-y-24 pb-16">
+        <div data-event-panel="upcoming">
+            <div id="stacking-cards-wrapper" class="relative space-y-16 pb-16 sm:space-y-24">
             @forelse ($events as $event)
                 <?php $stackIndex = $loop->index + 1; ?>
                 <?php $stackTop = 76 + ($loop->index * 22); ?>
                 <?php $stackSmTop = 88 + ($loop->index * 26); ?>
-                <article class="stack-card top-[{{ $stackTop }}px] sm:top-[{{ $stackSmTop }}px] z-{{ $stackIndex }} group relative isolate overflow-hidden p-6 sm:p-9 border border-white/15 border-t-white/25 bg-[#0b0b0e] bg-gradient-to-br from-zinc-900 via-[#0b0b0e] to-black hover:border-[#ef233c]/60 rounded-3xl shadow-[0_-15px_40px_rgba(0,0,0,0.9)] mb-0">
+                <article data-event-item data-event-search="{{ $event->title }} {{ $event->description }} {{ $event->venue }}" class="stack-card top-[{{ $stackTop }}px] sm:top-[{{ $stackSmTop }}px] z-{{ $stackIndex }} group relative isolate overflow-hidden p-6 sm:p-9 border border-white/15 border-t-white/25 bg-[#0b0b0e] bg-gradient-to-br from-zinc-900 via-[#0b0b0e] to-black hover:border-[#ef233c]/60 rounded-3xl shadow-[0_-15px_40px_rgba(0,0,0,0.9)] mb-0">
                     @if ($event->image_path)
                         <div class="pointer-events-none absolute inset-0 z-0" aria-hidden="true">
                             <img src="{{ Storage::disk('public')->url($event->image_path) }}" alt="" class="h-full w-full object-cover opacity-40 mix-blend-screen transition duration-700 group-hover:scale-[1.03] group-hover:opacity-50">
@@ -48,11 +74,56 @@
                     </div>
                 </article>
             @empty
-                <div class="rounded-2xl border border-white/10 bg-zinc-950 p-8 text-center">
+                <div data-event-empty-state class="rounded-2xl border border-white/10 bg-zinc-950 p-8 text-center">
                     <p class="font-semibold text-white">Belum ada pendaftaran event yang dibuka.</p>
                     <p class="mt-2 text-sm text-zinc-400">Silakan cek kembali nanti.</p>
                 </div>
             @endforelse
+                <p data-event-no-results hidden class="rounded-2xl border border-white/10 bg-zinc-950 p-6 text-center text-sm text-zinc-400">Tidak ada event mendatang yang cocok dengan pencarian.</p>
+            </div>
+        </div>
+
+        <div data-event-panel="all" hidden>
+            <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                @forelse ($allEvents as $event)
+                    <article data-event-item data-event-search="{{ $event->title }} {{ $event->description }} {{ $event->venue }}" class="group relative isolate flex min-h-64 flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#0b0b0e] p-5 transition hover:-translate-y-1 hover:border-[#ef233c]/50">
+                        @if ($event->image_path)
+                            <div class="pointer-events-none absolute inset-0 z-0" aria-hidden="true">
+                                <img src="{{ Storage::disk('public')->url($event->image_path) }}" alt="" class="h-full w-full object-cover opacity-35 mix-blend-screen transition duration-500 group-hover:scale-105 group-hover:opacity-45">
+                                <div class="absolute inset-0 bg-gradient-to-t from-[#0b0b0e] via-[#0b0b0e]/85 to-[#0b0b0e]/35"></div>
+                            </div>
+                        @endif
+                        <div class="relative z-10 flex h-full flex-1 flex-col">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <span class="text-[11px] font-semibold uppercase tracking-widest text-[#ef233c]">Seminar AI</span>
+                                @if (! $event->starts_at->isFuture())
+                                    <span class="rounded-full border border-white/10 bg-black/50 px-2.5 py-1 text-[10px] font-medium text-zinc-300">Selesai</span>
+                                @elseif (! $event->registration_open)
+                                    <span class="rounded-full border border-amber-400/20 bg-amber-400/10 px-2.5 py-1 text-[10px] font-medium text-amber-200">Pendaftaran ditutup</span>
+                                @else
+                                    <span class="rounded-full border border-emerald-400/20 bg-emerald-400/10 px-2.5 py-1 text-[10px] font-medium text-emerald-200">Pendaftaran dibuka</span>
+                                @endif
+                            </div>
+                            <h3 class="mt-4 font-manrope text-lg font-bold text-white">{{ $event->title }}</h3>
+                            @if ($event->description)
+                                <p class="mt-2 line-clamp-3 text-sm leading-6 text-zinc-300">{{ $event->description }}</p>
+                            @endif
+                            <div class="mt-auto flex flex-col gap-1 pt-5 text-xs text-zinc-300">
+                                <span>{{ $event->starts_at->locale('id')->translatedFormat('l, d F Y • H:i') }} WIB</span>
+                                <span>{{ $event->venue }}</span>
+                            </div>
+                            @if ($event->starts_at->isFuture() && $event->registration_open)
+                                <a href="{{ route('events.register', $event) }}" class="shiny-cta mt-4 inline-flex w-fit items-center justify-center rounded-full bg-[#ef233c] px-5 py-2.5 text-xs font-bold text-white transition hover:bg-red-600">
+                                    Daftar event
+                                </a>
+                            @endif
+                        </div>
+                    </article>
+                @empty
+                    <p data-event-empty-state class="rounded-2xl border border-white/10 bg-zinc-950 p-8 text-center text-sm text-zinc-400 sm:col-span-2 xl:col-span-3">Belum ada event yang tersedia.</p>
+                @endforelse
+                <p data-event-no-results hidden class="rounded-2xl border border-white/10 bg-zinc-950 p-6 text-center text-sm text-zinc-400 sm:col-span-2 xl:col-span-3">Tidak ada event yang cocok dengan pencarian.</p>
+            </div>
         </div>
     </div>
 </section>

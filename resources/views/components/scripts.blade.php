@@ -256,7 +256,8 @@
     let stackingTicking = false;
     function updateStackingCardsDepth() {
         stackingTicking = false;
-        const cards = Array.from(document.querySelectorAll('#stacking-cards-wrapper .stack-card'));
+        const cards = Array.from(document.querySelectorAll('#stacking-cards-wrapper .stack-card'))
+            .filter((card) => card.getClientRects().length > 0);
         if (!cards.length) return;
         cards.forEach((card, index) => {
             const nextCard = cards[index + 1];
@@ -291,6 +292,7 @@
             window.requestAnimationFrame(updateStackingCardsDepth);
         }
     }
+    window.addEventListener('aivent:events-filtered', requestStackingUpdate);
     window.addEventListener('scroll', requestStackingUpdate, { passive: true });
     window.addEventListener('resize', requestStackingUpdate, { passive: true });
     window.addEventListener('load', requestStackingUpdate);

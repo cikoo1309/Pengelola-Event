@@ -133,3 +133,45 @@ test('closed or past events do not accept registrations', function () {
 
     expect(Registration::count())->toBe(0);
 });
+
+test('homepage separates upcoming event cards from all active events', function () {
+    $upcomingEvent = registrationEvent([
+        'title' => 'Event Mendatang AI',
+        'description' => 'Jadwal akan datang',
+    ]);
+    $closedEvent = registrationEvent([
+        'title' => 'Event Pendaftaran Ditutup',
+        'starts_at' => now()->addDays(2),
+        'registration_open' => false,
+    ]);
+    $pastEvent = registrationEvent([
+        'title' => 'Event Sudah Selesai',
+        'starts_at' => now()->subDay(),
+    ]);
+    $deletedEvent = registrationEvent([
+        'title' => 'Event Terhapus',
+        'starts_at' => now()->addDays(3),
+    ]);
+    $deletedEvent->delete();
+
+    $response = $this->get(route('home'))
+        ->assertOk()
+        ->assertSee('Cari event')
+        ->assertSee('data-event-search-input', false)
+        ->assertSee('data-event-mode-button="upcoming"', false)
+        ->assertSee('data-event-mode-button="all"', false)
+        ->assertSee('data-event-panel="upcoming"', false)
+        ->assertSee('data-event-panel="all"', false)
+        ->assertSee($upcomingEvent->title)
+        ->assertSee($closedEvent->title)
+        ->assertSee($pastEvent->title)
+        ->assertSee('Pendaftaran ditutup')
+        ->assertSee('Selesai')
+        ->assertDontSee($deletedEvent->title)
+        ->assertDontSee(route('events.register', $closedEvent), false)
+        ->assertDontSee(route('events.register', $pastEvent), false);
+
+    expect(substr_count($response->getContent(), $upcomingEvent->title))->toBe(4)
+        ->and(substr_count($response->getContent(), $closedEvent->title))->toBe(2)
+        ->and(substr_count($response->getContent(), $pastEvent->title))->toBe(2);
+});
